@@ -47,4 +47,4 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/drizzle ./drizzle
 COPY package.json ./
 USER node
-CMD ["sh", "-c", "node dist/migrate.mjs && node --conditions=react-server dist/worker.mjs"]
+CMD ["sh", "-c", "node dist/migrate.mjs && node dist/worker.mjs"]

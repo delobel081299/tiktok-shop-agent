@@ -1,4 +1,5 @@
-import "server-only";
+// Server-side module (also used by the standalone worker and Trigger.dev tasks, which run outside Next.js,
+// so it cannot import "server-only"). Never import it from a Client Component.
 import type { ReactElement } from "react";
 import { render } from "@react-email/render";
 import { Resend } from "resend";
