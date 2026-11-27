@@ -88,11 +88,11 @@ afterAll(async () => {
 describe("organization isolation", () => {
   it("every tenant table carries a non-null organization_id", () => {
     const technical = new Set(["rate_limit_bucket", "mock_tt_invitation", "user", "session", "account", "verification", "two_factor", "passkey", "organization", "rate_limit", "member", "invitation"]);
-    const tables = Object.values(schema).filter((t): t is PgTable => t instanceof PgTable);
+    const tables = (Object.values(schema) as unknown[]).filter((t): t is PgTable => t instanceof PgTable);
     const tenant = tables.filter((t) => !technical.has(getTableName(t)));
     expect(tenant.length).toBeGreaterThanOrEqual(12);
     for (const t of tenant) {
-      const col = getTableColumns(t).organizationId;
+      const col = (getTableColumns(t) as Record<string, { notNull: boolean } | undefined>).organizationId;
       expect(col, `${getTableName(t)} must have organization_id`).toBeDefined();
       expect(col!.notNull, `${getTableName(t)}.organization_id must be NOT NULL`).toBe(true);
     }
