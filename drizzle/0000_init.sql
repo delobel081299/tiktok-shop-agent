@@ -253,12 +253,6 @@ CREATE TABLE "creator_score" (
 	"scored_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "mock_tt_clock" (
-	"shop_id" text PRIMARY KEY NOT NULL,
-	"offset_ms" bigint DEFAULT 0 NOT NULL,
-	"epoch_ms" bigint NOT NULL
-);
---> statement-breakpoint
 CREATE TABLE "mock_tt_invitation" (
 	"id" text PRIMARY KEY NOT NULL,
 	"shop_id" text NOT NULL,
@@ -267,7 +261,9 @@ CREATE TABLE "mock_tt_invitation" (
 	"product_ids" text[] NOT NULL,
 	"commission_bps" integer NOT NULL,
 	"message" text,
+	"offer_free_sample" boolean DEFAULT true NOT NULL,
 	"follow_ups" integer DEFAULT 0 NOT NULL,
+	"last_follow_up_at_ms" bigint,
 	"created_at_ms" bigint NOT NULL
 );
 --> statement-breakpoint

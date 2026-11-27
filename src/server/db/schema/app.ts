@@ -410,17 +410,14 @@ export const mockTtInvitation = pgTable(
     productIds: text("product_ids").array().notNull(),
     commissionBps: integer("commission_bps").notNull(),
     message: text("message"),
+    offerFreeSample: boolean("offer_free_sample").default(true).notNull(),
     followUps: integer("follow_ups").default(0).notNull(),
+    lastFollowUpAtMs: bigint("last_follow_up_at_ms", { mode: "number" }),
     createdAtMs: bigint("created_at_ms", { mode: "number" }).notNull(),
   },
   (t) => [index("mock_tt_invitation_shop_idx").on(t.shopId)],
 );
 
-export const mockTtClock = pgTable("mock_tt_clock", {
-  shopId: text("shop_id").primaryKey(),
-  offsetMs: bigint("offset_ms", { mode: "number" }).default(0).notNull(),
-  epochMs: bigint("epoch_ms", { mode: "number" }).notNull(),
-});
 
 // ─── Relations ──────────────────────────────────────────────────────────────
 

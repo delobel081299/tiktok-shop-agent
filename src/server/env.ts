@@ -33,7 +33,6 @@ const schema = z.object({
   TIKTOK_API_BASE_URL: z.string().default("https://open-api.tiktokglobalshop.com"),
   TIKTOK_RATE_LIMIT_RPS: z.coerce.number().positive().default(5),
   TIKTOK_RATE_LIMIT_BURST: z.coerce.number().positive().default(10),
-  MOCK_TIME_SCALE: z.coerce.number().positive().default(60),
 
   ANTHROPIC_API_KEY: optional,
   ANTHROPIC_MODEL: z.string().default("claude-opus-5-5"),

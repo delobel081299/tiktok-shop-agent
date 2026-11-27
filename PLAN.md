@@ -8,7 +8,7 @@ le schéma de données et le découpage en étapes. Il est la référence pour l
 - **Une seule porte vers TikTok** : toute communication passe par l'interface `TikTokShopClient`
   (`src/server/tiktok/types.ts`). Deux implémentations :
   - `MockTikTokShopClient` : faux serveur TikTok (200 créateurs français, produits, commandes,
-    taux d'acceptation simulés, horloge de simulation accélérable). C'est le client par défaut.
+    taux d'acceptation simulés ; un bouton « avancer le temps » décale l'historique pour la démo). C'est le client par défaut.
   - `PartnerApiTikTokShopClient` : OAuth Partner Center + appels Open API signés (HMAC-SHA256).
     Chaque endpoint incertain est marqué `TODO(api-access)`.
   - Sélection par `TIKTOK_CLIENT=mock|partner`. Aucun scraping, aucune automatisation de navigateur.
@@ -98,8 +98,8 @@ Tables métier (toutes avec `organization_id` → `organization.id ON DELETE CAS
 | `recommendation` | Recommandations hebdo | `week_of`, `kind` (raise_commission/follow_up/stop), `title`, `rationale`, `suggested_commission_bps`, `status` |
 | `ai_batch` | Suivi des lots API Batch | `anthropic_batch_id`, `kind`, `status`, `request_count`, `payload` |
 
-Tables techniques : `rate_limit_bucket` (token bucket partagé entre processus), `mock_tt_invitation` /
-`mock_tt_clock` (état du faux serveur TikTok, uniquement en mode mock).
+Tables techniques : `rate_limit_bucket` (token bucket partagé entre processus), `mock_tt_invitation` (état du faux
+serveur TikTok, uniquement en mode mock).
 
 ### Pipeline (machine à états)
 
