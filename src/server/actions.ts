@@ -1,4 +1,5 @@
 import "server-only";
+import * as Sentry from "@sentry/nextjs";
 import { ZodError } from "zod";
 import { requireOrg } from "@/server/auth/context";
 import { logger } from "@/server/logger";
@@ -33,5 +34,6 @@ export function toMessage(err: unknown): string {
     return "TikTok Shop n’a pas pu traiter la demande. Réessayez dans quelques instants.";
   }
   logger.error("Unexpected action error", { err: err instanceof Error ? (err.stack ?? err.message) : String(err) });
+  Sentry.captureException(err);
   return "Une erreur inattendue est survenue. L’équipe a été prévenue.";
 }

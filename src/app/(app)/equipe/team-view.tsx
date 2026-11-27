@@ -87,9 +87,12 @@ export function TeamView({ me, myRole, canInvite, members, invitations }: Props)
                     {m.name.slice(0, 1)}
                   </Avatar>
                   <div>
-                    <Text size="sm" fw={560}>
-                      {m.name} {m.userId === me && <Badge size="xs" ml={4}>Vous</Badge>}
-                    </Text>
+                    <Group gap={6}>
+                      <Text size="sm" fw={560}>
+                        {m.name}
+                      </Text>
+                      {m.userId === me && <Badge size="xs">Vous</Badge>}
+                    </Group>
                     <Text size="xs" c="dimmed">
                       {m.email}
                     </Text>

@@ -15,8 +15,8 @@ import {
   Loader,
   Menu,
   NumberInput,
-  ScrollArea,
   Select,
+  SimpleGrid,
   Stack,
   Text,
   Timeline,
@@ -365,7 +365,7 @@ function CollaborationDrawer({ item, onClose }: { item: Item | null; onClose: ()
   };
 
   return (
-    <Drawer opened={Boolean(item)} onClose={onClose} position="right" size="md" title={item ? <Text fw={640}>@{item.handle}</Text> : null} scrollAreaComponent={ScrollArea.Autosize}>
+    <Drawer opened={Boolean(item)} onClose={onClose} position="right" size="md" title={item ? <Text fw={640}>@{item.handle}</Text> : null}>
       {item && (
         <Stack gap="lg">
           <Group>
@@ -380,7 +380,7 @@ function CollaborationDrawer({ item, onClose }: { item: Item | null; onClose: ()
               </Badge>
             </div>
           </Group>
-          <Group grow>
+          <SimpleGrid cols={3} spacing="xs">
             <Card padding="sm">
               <Text size="xs" c="dimmed">
                 Ventes
@@ -399,7 +399,7 @@ function CollaborationDrawer({ item, onClose }: { item: Item | null; onClose: ()
               </Text>
               <Text fw={680}>{formatEuros(item.commissionCents)}</Text>
             </Card>
-          </Group>
+          </SimpleGrid>
 
           {item.videoUrl && (
             <Anchor href={item.videoUrl} target="_blank" size="sm">
@@ -410,7 +410,7 @@ function CollaborationDrawer({ item, onClose }: { item: Item | null; onClose: ()
           )}
           {item.affiliateLink && (
             <Group gap="xs" wrap="nowrap">
-              <Text size="sm" c="dimmed" truncate style={{ flex: 1 }}>
+              <Text size="sm" c="dimmed" truncate style={{ flex: 1, minWidth: 0 }}>
                 {item.affiliateLink}
               </Text>
               <CopyButton value={item.affiliateLink}>
@@ -429,7 +429,7 @@ function CollaborationDrawer({ item, onClose }: { item: Item | null; onClose: ()
                 Commission du créateur
               </Text>
               <Group align="flex-end" wrap="nowrap">
-                <NumberInput value={commission} onChange={setCommission} suffix=" %" min={1} max={80} decimalScale={1} leftSection={<Percent size={14} />} style={{ flex: 1 }} />
+                <NumberInput value={commission} onChange={setCommission} suffix=" %" min={1} max={80} decimalScale={1} leftSection={<Percent size={14} />} style={{ flex: 1, minWidth: 0 }} />
                 <Button
                   loading={saving}
                   disabled={Number(commission) * 100 === item.commissionBps}

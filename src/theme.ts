@@ -27,12 +27,14 @@ const ink: MantineColorsTuple = ["#f1f0fa", "#dfdcf0", "#bcb6e2", "#968dd3", "#7
 const coral: MantineColorsTuple = ["#fff0ef", "#ffdedb", "#fbbbb5", "#f6958c", "#f2756a", "#f06155", "#ef5649", "#d5463b", "#be3d33", "#a6312a"];
 // Warm neutral grey
 const sand: MantineColorsTuple = ["#f8f7f4", "#efede8", "#e2dfd7", "#cfcbc0", "#b3ae9f", "#8f8a7b", "#6f6a5e", "#535046", "#38362f", "#1f1e1a"];
+// Ink-tinted dark palette (dark[7] = body/surfaces, dark[6] = inputs/cards, dark[4] = borders)
+const dark: MantineColorsTuple = ["#d4d2de", "#b0adbf", "#8e8aa0", "#6e6a82", "#3d3a4b", "#2c2a37", "#211f2a", "#17161e", "#121118", "#0c0b10"];
 const mint: MantineColorsTuple = ["#e9fbf3", "#d6f3e6", "#aee6cb", "#82d8ae", "#5ecc96", "#47c586", "#39c17d", "#2aaa6a", "#1f975d", "#0a834e"];
 
 export const theme = createTheme({
   primaryColor: "ink",
   primaryShade: { light: 7, dark: 4 },
-  colors: { ink, coral, sand, mint },
+  colors: { ink, coral, sand, mint, dark },
   black: "#16151d",
   white: "#ffffff",
   fontFamily: "var(--font-geist-sans), Inter, system-ui, -apple-system, sans-serif",

@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: { default: "ShopAgent — Affiliation TikTok Shop", template: "%s · ShopAgent" },
   description: "L’agent IA qui gère l’affiliation TikTok Shop des marques françaises : découverte de créateurs, invitations, relances et suivi des ventes.",
   robots: { index: false },
+  icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {

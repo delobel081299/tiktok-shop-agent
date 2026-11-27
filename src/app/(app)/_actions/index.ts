@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { auth } from "@/server/auth/auth";
+import { track } from "@/server/analytics";
 import { orgAction } from "@/server/actions";
 import type { Stage } from "@/server/domain/pipeline";
 import { enqueue } from "@/server/jobs";
@@ -98,6 +99,7 @@ export const pollBatchesAction = orgAction(async (ctx) => {
 
 export const createCampaignAction = orgAction(async (ctx, input: CampaignInput) => {
   const id = await createCampaign(ctx, input);
+  await track("campaign_created", ctx.userId, ctx.orgId, { creators: input.creatorIds.length, products: input.productIds.length });
   refresh("/campagnes");
   return { id };
 });
@@ -125,6 +127,7 @@ export const removeCreatorsAction = orgAction(async (ctx, input: { campaignId: s
 
 export const sendCampaignAction = orgAction(async (ctx, campaignId: string) => {
   const r = await sendCampaign(ctx, campaignId);
+  await track("campaign_sent", ctx.userId, ctx.orgId, { invitations: r.queued });
   refresh(`/campagnes/${campaignId}`, "/campagnes", "/pipeline");
   return r;
 });

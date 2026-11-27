@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Button } from "@mantine/core";
 import { Plus } from "@phosphor-icons/react/ssr";
-import Link from "next/link";
+import { ButtonLink } from "@/components/button-link";
 import { PageHeader } from "@/components/page-header";
 import { requireOrg } from "@/server/auth/context";
 import { listCampaigns } from "@/server/services/campaigns";
@@ -18,9 +17,9 @@ export default async function CampaignsPage() {
         title="Campagnes"
         description="Une campagne invite une sélection de créateurs en collaboration ciblée, avec une commission et un message personnalisé pour chacun."
         actions={
-          <Button component={Link} href="/campagnes/nouvelle" leftSection={<Plus size={16} />}>
+          <ButtonLink href="/campagnes/nouvelle" leftSection={<Plus size={16} />}>
             Nouvelle campagne
-          </Button>
+          </ButtonLink>
         }
       />
       <CampaignsTable

@@ -1,0 +1,42 @@
+# Local development: `docker compose up -d` starts PostgreSQL (app + test databases).
+# Full stack in containers: `docker compose --profile app up --build`.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shopagent
+      POSTGRES_PASSWORD: shopagent
+      POSTGRES_DB: shopagent
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopagent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    profiles: ["app"]
+    build: { context: ., target: worker }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://shopagent:shopagent@postgres:5432/shopagent
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    profiles: ["app"]
+    build: { context: ., target: web }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://shopagent:shopagent@postgres:5432/shopagent
+    ports:
+      - "3000:3000"
+    depends_on:
+      worker: { condition: service_started }
+
+volumes:
+  pgdata:

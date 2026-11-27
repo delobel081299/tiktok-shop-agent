@@ -6,7 +6,7 @@ import { DatesProvider } from "@mantine/dates";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import dayjs from "dayjs";
-import "dayjs/locale/fr";
+import "dayjs/locale/fr.js";
 import posthog from "posthog-js";
 import { cssVariablesResolver, theme } from "@/theme";
 
