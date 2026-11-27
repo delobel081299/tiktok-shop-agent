@@ -1,0 +1,153 @@
+# ShopAgent — Plan technique
+
+Agent IA d'affiliation TikTok Shop pour les marques françaises. Ce document décrit l'architecture,
+le schéma de données et le découpage en étapes. Il est la référence pour les sessions suivantes.
+
+## 1. Principes
+
+- **Une seule porte vers TikTok** : toute communication passe par l'interface `TikTokShopClient`
+  (`src/server/tiktok/types.ts`). Deux implémentations :
+  - `MockTikTokShopClient` : faux serveur TikTok (200 créateurs français, produits, commandes,
+    taux d'acceptation simulés, horloge de simulation accélérable). C'est le client par défaut.
+  - `PartnerApiTikTokShopClient` : OAuth Partner Center + appels Open API signés (HMAC-SHA256).
+    Chaque endpoint incertain est marqué `TODO(api-access)`.
+  - Sélection par `TIKTOK_CLIENT=mock|partner`. Aucun scraping, aucune automatisation de navigateur.
+- **Isolation stricte par organisation** : chaque table métier porte `organization_id` (FK, `ON DELETE
+  CASCADE`). Les services reçoivent un `OrgContext` (`orgId`, `userId`, `role`) et toutes les requêtes
+  passent par des helpers qui ajoutent le filtre `organization_id`. Un test d'intégration vérifie qu'une
+  marque ne voit jamais les données d'une autre.
+- **Logique métier pure et testée** dans `src/server/domain/` (scoring heuristique, machine à états du
+  pipeline, relances, règles de recommandation, token bucket). Les services orchestrent ; le domaine décide.
+- **Tout tourne en local sans clé externe** : sans `ANTHROPIC_API_KEY` l'IA bascule sur un moteur
+  heuristique + gabarits français ; sans `RESEND_API_KEY` les e-mails sont visibles dans `/dev/emails` ;
+  sans `TRIGGER_SECRET_KEY` les tâches s'exécutent en ligne (et un worker Node autonome gère le planning).
+
+## 2. Architecture
+
+```
+┌──────────────────────────┐        ┌────────────────────────────────┐
+│  Web (Next.js App Router)│        │  Worker                        │
+│  - UI Mantine (FR)       │        │  a) Trigger.dev v4 (prod)      │
+│  - Server Actions        │──jobs─▶│     files par organisation,     │
+│  - Better Auth /api/auth │        │     reprises, tâches planifiées │
+│  - Routes OAuth TikTok   │        │  b) worker Node autonome        │
+└────────────┬─────────────┘        │     (src/worker, sans Trigger) │
+             │                      └───────────────┬────────────────┘
+             │       services (src/server/services)  │
+             ├───────────────────────────────────────┤
+             ▼                                       ▼
+   PostgreSQL (Drizzle)        TikTokShopClient ──▶ token bucket (Postgres) ──▶ API TikTok / Mock
+                               IA (SDK Anthropic, sorties Zod, API Batch)
+                               E-mails (Resend + React Email)
+                               Suivi (Sentry, PostHog UE)
+```
+
+### Arborescence
+
+```
+src/
+  app/                      # routes Next.js (UI en français)
+    (auth)/                 # connexion, inscription, mot de passe, 2FA
+    (app)/                  # zone connectée (AppShell)
+      tableau-de-bord/ boutique/ createurs/ campagnes/ pipeline/
+      recommandations/ equipe/ parametres/
+    bienvenue/              # création de la marque (organisation)
+    invitation/[id]/        # acceptation d'une invitation d'équipe
+    api/auth/[...all]/      # Better Auth
+    api/tiktok/callback/    # retour OAuth TikTok Shop
+    api/export/             # export RGPD (JSON)
+    dev/emails/             # boîte de réception de dev
+  components/               # composants UI partagés
+  prompts/                  # TOUS les prompts IA (versionnés)
+  server/
+    auth/                   # config Better Auth, contrôle d'accès, contexte org
+    db/                     # schéma Drizzle, client, helpers org-scopés
+    domain/                 # logique pure testée
+    tiktok/                 # interface, mock, partner, limiteur de débit
+    ai/                     # client Anthropic, scoring, messages, recommandations
+    services/               # cas d'usage (toujours scopés organisation)
+    jobs/                   # dispatch Trigger.dev / exécution en ligne
+    email/                  # envoi + gabarits React Email
+  trigger/                  # tâches Trigger.dev (fines enveloppes des services)
+  worker/                   # worker autonome (planning sans Trigger.dev)
+  theme.ts                  # thème Mantine (clair/sombre)
+drizzle/                    # migrations SQL versionnées
+scripts/seed.ts             # données de démo
+tests/                      # tests Vitest (unitaires + intégration Postgres)
+```
+
+## 3. Schéma de base de données
+
+Tables Better Auth (générées) : `user`, `session`, `account`, `verification`, `two_factor`, `passkey`,
+`organization`, `member`, `invitation`, `rate_limit`.
+
+Tables métier (toutes avec `organization_id` → `organization.id ON DELETE CASCADE`) :
+
+| Table | Rôle | Colonnes clés |
+|---|---|---|
+| `organization_settings` | Réglages marque + emplacement Stripe | `weekly_report_enabled`, `brand_voice`, `default_commission_bps`, `plan`, `stripe_customer_id` (null), `stripe_subscription_id` (null) |
+| `shop_connection` | Boutique TikTok connectée | `provider` (mock/partner), `external_shop_id`, `shop_cipher`, `region`, jetons **chiffrés AES-256-GCM**, expirations, `status`, `last_synced_at` |
+| `product` | Catalogue synchronisé | `external_id`, `title`, `category`, `price_cents`, `image_url`, `stock`, `status` |
+| `creator` | Cache des créateurs (données publiques API uniquement) | `external_id`, `handle`, `display_name`, `avatar_url`, `follower_count`, `categories[]`, `gmv_30d_cents`, `avg_views`, `engagement_bps`, `audience` (jsonb agrégé), `keywords[]`, `last_fetched_at` |
+| `creator_score` | Score IA par (créateur, produit) | `score` 0–100, `explanation` (FR), `source` (ai/heuristic), `model` |
+| `campaign` | Campagne d'invitations ciblées | `status`, `commission_bps`, `brief`, `tone`, `follow_up_after_days`, `max_follow_ups`, `ends_at`, `external_collaboration_id` |
+| `campaign_product` | Produits d'une campagne | `campaign_id`, `product_id`, `commission_bps` |
+| `collaboration` | Une ligne du pipeline (créateur × campagne) | `stage`, `message`, `message_status`, `commission_bps`, `external_invitation_id`, dates de chaque étape, `follow_up_count`, `next_follow_up_at`, `gmv_cents`, `orders_count`, `commission_cents`, `affiliate_link` |
+| `collaboration_event` | Historique (changement d'étape, relance, note) | `type`, `from_stage`, `to_stage`, `payload` |
+| `affiliate_order` | Commandes affiliées | `external_order_id`, `creator_id`, `product_id`, `collaboration_id`, `quantity`, `gmv_cents`, `commission_cents`, `ordered_at` |
+| `recommendation` | Recommandations hebdo | `week_of`, `kind` (raise_commission/follow_up/stop), `title`, `rationale`, `suggested_commission_bps`, `status` |
+| `ai_batch` | Suivi des lots API Batch | `anthropic_batch_id`, `kind`, `status`, `request_count`, `payload` |
+
+Tables techniques : `rate_limit_bucket` (token bucket partagé entre processus), `mock_tt_invitation` /
+`mock_tt_clock` (état du faux serveur TikTok, uniquement en mode mock).
+
+### Pipeline (machine à états)
+
+```
+draft ──▶ invited ──▶ accepted ──▶ sample_sent ──▶ video_posted ──▶ generating_sales
+   │          │            │              │                │
+   │          ├─▶ declined │              │                │
+   │          └─▶ expired (pas de réponse après N relances)
+   └──────────────────────────────── stopped (arrêt manuel ou recommandé) ◀── toute étape active
+```
+Relances automatiques : invité sans réponse (J+3, J+6 puis expiration), accepté sans échantillon
+(rappel à la marque J+2), échantillon envoyé sans vidéo (relance créateur J+7, J+14).
+
+## 4. IA
+
+- SDK Anthropic direct, modèle via `ANTHROPIC_MODEL` (défaut `claude-opus-5-5`), sorties structurées
+  validées par Zod (`messages.parse` + `zodOutputFormat`), repli serveur en cas de refus.
+- Scoring : pré-score heuristique déterministe (catégorie, GMV, engagement, audience FR, mots-clés),
+  puis l'IA affine le score et rédige une explication courte en français. Au-delà de 20 créateurs,
+  passage par l'**API Batch** (−50 %) suivi par une tâche de polling.
+- Messages d'invitation personnalisés (FR), validés par la marque avant envoi.
+- Recommandations : règles déterministes (candidats) + IA pour la synthèse et la justification.
+- Prompts centralisés dans `src/prompts/`.
+
+## 5. Tâches et débit
+
+- Trigger.dev v4 : une file par type de tâche, `concurrencyKey = organizationId` (une file par marque),
+  reprises exponentielles, tâches planifiées (sync horaire, relances, rapport du lundi 7 h Europe/Paris,
+  purge RGPD).
+- Limiteur maison **token bucket** stocké dans Postgres (atomique, partagé entre web et workers), clé
+  `app:shop:groupe-endpoint`. Le client Partner fait aussi des reprises sur 429/5xx avec backoff + jitter.
+
+## 6. RGPD
+
+- Créateurs : uniquement les données publiques renvoyées par l'API, audience agrégée, aucune donnée
+  de contact. Purge des créateurs non engagés après 90 jours.
+- Export complet des données d'une marque (JSON) et suppression définitive (cascade + révocation).
+- Jetons TikTok chiffrés au repos. Aucun secret dans le dépôt.
+
+## 7. Découpage en étapes
+
+1. ✅ Socle : config Next/TS/Mantine, Drizzle, Vitest, `.env.example`.
+2. ✅ Schéma DB + Better Auth (e-mail, Google/Microsoft/Apple, 2FA, passkeys, organisations, rate limit).
+3. ✅ Domaine pur + tests (scoring, pipeline, recommandations, token bucket).
+4. ✅ `TikTokShopClient` : mock complet + squelette Partner API.
+5. ✅ Couche IA + prompts (mode heuristique sans clé).
+6. ✅ Services org-scopés, dispatch des tâches, tâches Trigger.dev, worker autonome.
+7. ✅ UI : auth, onboarding, équipe, boutique, créateurs, campagnes, pipeline, tableau de bord, recos.
+8. ✅ Seed, README, Dockerfile (web + worker), docker-compose.
+9. ⏭️ Après accès API : brancher le client Partner, webhooks TikTok, tests de contrat.
+10. ⏭️ Stripe (emplacement prévu : `organization_settings`, `src/server/billing/`).
