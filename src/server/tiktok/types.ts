@@ -144,6 +144,12 @@ export interface TikTokShopClient {
   createTargetCollaboration(creds: ShopCredentials, input: TargetCollaborationInput): Promise<TargetCollaborationResult>;
   getCollaborationProgress(creds: ShopCredentials, externalCollaborationId: string): Promise<CollaborationProgress[]>;
 
+  /** Change the commission offered to one creator in an existing target collaboration. */
+  updateCreatorCommission(
+    creds: ShopCredentials,
+    args: { externalCollaborationId: string; creatorExternalId: string; commissionBps: number },
+  ): Promise<void>;
+
   /** Throws UnsupportedCapabilityError when `capabilities.messaging` is false. */
   sendCreatorMessage(creds: ShopCredentials, creatorExternalId: string, text: string): Promise<void>;
 

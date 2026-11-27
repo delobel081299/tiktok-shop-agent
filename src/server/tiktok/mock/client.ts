@@ -268,6 +268,23 @@ export class MockTikTokShopClient implements TikTokShopClient {
     });
   }
 
+  async updateCreatorCommission(
+    creds: ShopCredentials,
+    args: { externalCollaborationId: string; creatorExternalId: string; commissionBps: number },
+  ): Promise<void> {
+    requireToken(creds);
+    await db
+      .update(mockTtInvitation)
+      .set({ commissionBps: args.commissionBps })
+      .where(
+        and(
+          eq(mockTtInvitation.shopId, creds.externalShopId),
+          eq(mockTtInvitation.collaborationId, args.externalCollaborationId),
+          eq(mockTtInvitation.creatorId, args.creatorExternalId),
+        ),
+      );
+  }
+
   async sendCreatorMessage(creds: ShopCredentials, creatorExternalId: string): Promise<void> {
     requireToken(creds);
     // A follow-up nudges every pending invitation of this creator in this shop.

@@ -183,6 +183,7 @@ CREATE TABLE "collaboration" (
 	"message_status" "message_status" DEFAULT 'pending' NOT NULL,
 	"commission_bps" integer NOT NULL,
 	"score" integer,
+	"external_collaboration_id" text,
 	"external_invitation_id" text,
 	"affiliate_link" text,
 	"invited_at" timestamp with time zone,

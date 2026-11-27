@@ -185,6 +185,20 @@ export class PartnerApiTikTokShopClient implements TikTokShopClient {
     }));
   }
 
+  async updateCreatorCommission(
+    creds: ShopCredentials,
+    args: { externalCollaborationId: string; creatorExternalId: string; commissionBps: number },
+  ): Promise<void> {
+    // TODO(api-access): commission is set per product for the whole target collaboration. Raising it for ONE
+    // creator probably means removing them and creating a dedicated target collaboration. To validate.
+    await this.request({
+      method: "PUT",
+      path: `/affiliate_seller/202409/target_collaborations/${encodeURIComponent(args.externalCollaborationId)}`,
+      creds,
+      body: { creator_user_ids: [args.creatorExternalId], target_commission_rate: args.commissionBps },
+    });
+  }
+
   async sendCreatorMessage(creds: ShopCredentials, creatorExternalId: string, text: string): Promise<void> {
     if (!this.capabilities.messaging) throw new UnsupportedCapabilityError("messaging");
     // TODO(api-access): Affiliate IM (202412) — confirm availability in FR and message payload format.

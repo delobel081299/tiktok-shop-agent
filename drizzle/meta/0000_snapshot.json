@@ -1,5 +1,5 @@
 {
-  "id": "349f62cb-b613-4b05-a7af-e19c5c8b772e",
+  "id": "07431d49-c673-4164-b297-6d82d11c1d2d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1552,6 +1552,12 @@
         "score": {
           "name": "score",
           "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "external_collaboration_id": {
+          "name": "external_collaboration_id",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },

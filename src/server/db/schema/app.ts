@@ -262,6 +262,7 @@ export const collaboration = pgTable(
     messageStatus: messageStatusEnum("message_status").default("pending").notNull(),
     commissionBps: integer("commission_bps").notNull(),
     score: integer("score"),
+    externalCollaborationId: text("external_collaboration_id"),
     externalInvitationId: text("external_invitation_id"),
     affiliateLink: text("affiliate_link"),
     invitedAt: ts("invited_at"),
