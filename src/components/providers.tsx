@@ -1,0 +1,42 @@
+"use client";
+
+import { useEffect } from "react";
+import { MantineProvider } from "@mantine/core";
+import { DatesProvider } from "@mantine/dates";
+import { ModalsProvider } from "@mantine/modals";
+import { Notifications } from "@mantine/notifications";
+import dayjs from "dayjs";
+import "dayjs/locale/fr";
+import posthog from "posthog-js";
+import { cssVariablesResolver, theme } from "@/theme";
+
+dayjs.locale("fr");
+
+function Analytics() {
+  useEffect(() => {
+    const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+    if (!key || posthog.__loaded) return;
+    posthog.init(key, {
+      api_host: "/ingest", // reverse-proxied to eu.i.posthog.com (EU region), see next.config.ts
+      ui_host: "https://eu.posthog.com",
+      person_profiles: "identified_only",
+      capture_pageview: "history_change",
+      respect_dnt: true,
+    });
+  }, []);
+  return null;
+}
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} defaultColorScheme="auto">
+      <DatesProvider settings={{ locale: "fr", firstDayOfWeek: 1 }}>
+        <ModalsProvider labels={{ confirm: "Confirmer", cancel: "Annuler" }}>
+          <Notifications position="top-right" limit={4} />
+          <Analytics />
+          {children}
+        </ModalsProvider>
+      </DatesProvider>
+    </MantineProvider>
+  );
+}

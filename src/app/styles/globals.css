@@ -1,0 +1,16 @@
+html,
+body {
+  background: var(--app-canvas);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--mantine-color-ink-2);
+  color: var(--mantine-color-ink-9);
+}
+
+/* mantine-datatable: blend with app surfaces */
+.mantine-datatable {
+  --mantine-datatable-border-color: var(--app-border);
+}

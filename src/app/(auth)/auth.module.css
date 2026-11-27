@@ -1,0 +1,75 @@
+.shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: $mantine-breakpoint-md) {
+  .shell {
+    grid-template-columns: minmax(380px, 5fr) minmax(0, 7fr);
+  }
+}
+
+.brand {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  padding: 48px;
+  color: #fff;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(239, 86, 73, 0.35) 0%, rgba(239, 86, 73, 0) 55%),
+    radial-gradient(90% 70% at 0% 100%, rgba(119, 108, 198, 0.45) 0%, rgba(119, 108, 198, 0) 60%),
+    #1a1730;
+}
+
+@media (min-width: $mantine-breakpoint-md) {
+  .brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}
+
+.brandTitle {
+  font-size: 2.1rem;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  max-width: 420px;
+}
+
+.point {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.pointIcon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.formSide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.form {
+  width: 100%;
+  max-width: 400px;
+}
+
+.divider {
+  color: var(--app-text-muted);
+}

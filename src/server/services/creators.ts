@@ -127,3 +127,11 @@ export async function countCreators(scope: OrgScope): Promise<number> {
   const [r] = await db.select({ n: sql<number>`count(*)::int` }).from(creator).where(orgWhere(creator, scope));
   return r?.n ?? 0;
 }
+
+/** All (creator, product) scores of the brand — used to pre-select creators in the campaign form. */
+export async function listScores(scope: OrgScope) {
+  return db
+    .select({ creatorId: creatorScore.creatorId, productId: creatorScore.productId, score: creatorScore.score })
+    .from(creatorScore)
+    .where(orgWhere(creatorScore, scope));
+}
