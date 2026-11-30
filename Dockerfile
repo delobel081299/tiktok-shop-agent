@@ -2,6 +2,7 @@
 # Web app image (Next.js standalone). The LAST stage is the default build: Railway builds it as-is.
 #   docker build -t shopagent-web .
 # The worker has its own file (Dockerfile.worker) because Railway selects a Dockerfile, not a target.
+# No BuildKit cache mounts: Railway rejects cache ids that are not prefixed with its own service id.
 # The image also carries a self-contained migration script for Railway's pre-deploy command:
 #   node migrate.mjs
 
@@ -12,7 +13,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 FROM base AS deps
 COPY package.json pnpm-lock.yaml ./
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 
 FROM deps AS build
 COPY . .
