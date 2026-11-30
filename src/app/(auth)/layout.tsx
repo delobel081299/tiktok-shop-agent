@@ -1,13 +1,8 @@
-import { Box, Group, Stack, Text } from "@mantine/core";
-import { ChartLineUp, MagnifyingGlass, PaperPlaneTilt } from "@phosphor-icons/react/ssr";
+import { Stack, Text } from "@mantine/core";
 import { Logo } from "@/components/logo";
 import classes from "./auth.module.css";
 
-const points = [
-  { icon: MagnifyingGlass, text: "Trouvez les créateurs français qui vendent vraiment dans votre catégorie, scorés par l’IA." },
-  { icon: PaperPlaneTilt, text: "Invitez-les en masse avec un message personnalisé pour chacun, validé par vous." },
-  { icon: ChartLineUp, text: "Suivez échantillons, vidéos et ventes. L’agent relance et vous dit où investir." },
-];
+const STEPS = ["Invité", "Accepté", "Échantillon", "Vidéo", "Ventes"];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -15,26 +10,27 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <aside className={classes.brand}>
         <Logo inverted />
         <Stack gap={36}>
-          <div className={classes.brandTitle}>L’agent d’affiliation TikTok Shop des marques françaises.</div>
-          <Stack gap="lg">
-            {points.map((p) => (
-              <div key={p.text} className={classes.point}>
-                <span className={classes.pointIcon}>
-                  <p.icon size={16} weight="bold" />
-                </span>
-                <span>{p.text}</span>
+          <div className={classes.statement}>Vos créateurs TikTok Shop, de l’invitation à la vente.</div>
+          <div className={classes.steps} aria-hidden>
+            {STEPS.map((s, i) => (
+              <div key={s} className={classes.step} data-last={i === STEPS.length - 1 || undefined}>
+                <span className={classes.bar} />
+                {s}
               </div>
             ))}
-          </Stack>
+          </div>
+          <ul className={classes.points}>
+            <li>Trouvez les créateurs français qui vendent déjà dans votre catégorie, notés produit par produit.</li>
+            <li>Invitez-les avec un message écrit pour chacun, que vous relisez avant l’envoi.</li>
+            <li>L’agent relance, suit échantillons, vidéos et commandes, et vous dit chaque lundi où investir.</li>
+          </ul>
         </Stack>
-        <Group gap={6}>
-          <Text size="xs" c="rgba(255,255,255,0.55)">
-            Données hébergées dans l’UE · Conforme RGPD
-          </Text>
-        </Group>
+        <Text size="xs" c="var(--app-rail-muted)">
+          Données hébergées dans l’Union européenne, conformes au RGPD.
+        </Text>
       </aside>
       <main className={classes.formSide}>
-        <Box className={classes.form}>{children}</Box>
+        <div className={classes.form}>{children}</div>
       </main>
     </div>
   );

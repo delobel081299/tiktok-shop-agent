@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/page-header";
 import { requireOrg } from "@/server/auth/context";
 import { listProducts } from "@/server/services/catalog";
-import { countCreators, listCreators } from "@/server/services/creators";
+import { countCreators, listCreators, listScores } from "@/server/services/creators";
 import { pendingBatches } from "@/server/services/scoring";
 import { getActiveShop } from "@/server/services/shops";
 import { isAiEnabled } from "@/server/ai/client";
@@ -15,8 +15,12 @@ type SP = { produit?: string; cat?: string; q?: string; gmv?: string; min?: stri
 export default async function CreatorsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const ctx = await requireOrg();
   const sp = await searchParams;
-  const [shop, products] = await Promise.all([getActiveShop(ctx), listProducts(ctx)]);
-  const productId = products.find((p) => p.id === sp.produit)?.id ?? products[0]?.id ?? null;
+  const [shop, products, scores] = await Promise.all([getActiveShop(ctx), listProducts(ctx), listScores(ctx)]);
+  // Default to the product with the most scored creators, so the list opens with scores.
+  const scored = new Map<string, number>();
+  for (const s of scores) scored.set(s.productId, (scored.get(s.productId) ?? 0) + 1);
+  const mostScored = [...products].sort((a, b) => (scored.get(b.id) ?? 0) - (scored.get(a.id) ?? 0))[0];
+  const productId = products.find((p) => p.id === sp.produit)?.id ?? mostScored?.id ?? null;
   const filters = {
     productId,
     categories: sp.cat ? sp.cat.split(",").filter(Boolean) : undefined,

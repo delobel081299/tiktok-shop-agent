@@ -9,7 +9,7 @@
 }
 
 .column {
-  background: var(--app-surface-muted);
+  background: color-mix(in srgb, var(--app-border) 35%, var(--app-canvas));
   border: 1px solid var(--app-border);
   border-radius: var(--mantine-radius-lg);
   padding: 10px;
@@ -30,19 +30,10 @@
   border-radius: var(--mantine-radius-md);
   padding: 10px 12px;
   cursor: pointer;
-  transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease,
-    transform 120ms ease;
+  transition: border-color 120ms ease-out;
 }
 
 .card:hover {
-  border-color: var(--mantine-color-ink-3);
-  box-shadow: var(--mantine-shadow-sm);
+  border-color: var(--mantine-color-sapin-3);
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}

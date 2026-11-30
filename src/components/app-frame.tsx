@@ -1,23 +1,6 @@
 "use client";
 
-import {
-  ActionIcon,
-  AppShell,
-  Avatar,
-  Badge,
-  Burger,
-  Group,
-  Kbd,
-  Menu,
-  NavLink,
-  ScrollArea,
-  Stack,
-  Text,
-  Tooltip,
-  UnstyledButton,
-  useComputedColorScheme,
-  useMantineColorScheme,
-} from "@mantine/core";
+import { ActionIcon, AppShell, Avatar, Burger, Group, Menu, NavLink, ScrollArea, Stack, Text, Tooltip, UnstyledButton, useComputedColorScheme, useMantineColorScheme } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Spotlight, spotlight, type SpotlightActionData } from "@mantine/spotlight";
 import {
@@ -26,12 +9,12 @@ import {
   Check,
   GearSix,
   Kanban,
+  ListChecks,
   MagnifyingGlass,
   Moon,
   PaperPlaneTilt,
   Plus,
   SignOut,
-  Sparkle,
   Storefront,
   Sun,
   UsersFour,
@@ -48,7 +31,7 @@ const NAV = [
   { href: "/createurs", label: "Créateurs", icon: UsersThree },
   { href: "/campagnes", label: "Campagnes", icon: PaperPlaneTilt },
   { href: "/pipeline", label: "Pipeline", icon: Kanban },
-  { href: "/recommandations", label: "Recommandations", icon: Sparkle },
+  { href: "/recommandations", label: "Recommandations", icon: ListChecks },
 ];
 const SETTINGS = [
   { href: "/boutique", label: "Boutique", icon: Storefront },
@@ -56,7 +39,7 @@ const SETTINGS = [
   { href: "/parametres", label: "Paramètres", icon: GearSix },
 ];
 
-const ROLE_LABEL: Record<string, string> = { owner: "Propriétaire", admin: "Admin", member: "Membre" };
+const ROLE_LABEL: Record<string, string> = { owner: "Propriétaire", admin: "Administrateur", member: "Membre" };
 
 export interface AppFrameProps {
   orgId: string;
@@ -87,79 +70,50 @@ export function AppFrame({ orgId, orgName, role, user, orgs, shop, children }: A
     router.refresh();
   }
 
-  const link = (n: (typeof NAV)[number]) => (
-    <NavLink
-      key={n.href}
-      component={Link}
-      href={n.href}
-      label={n.label}
-      leftSection={<n.icon size={18} weight={pathname.startsWith(n.href) ? "fill" : "regular"} />}
-      active={pathname.startsWith(n.href)}
-      className={classes.link}
-      onClick={close}
-    />
-  );
+  const link = (n: (typeof NAV)[number]) => {
+    const active = pathname.startsWith(n.href);
+    return (
+      <NavLink
+        key={n.href}
+        component={Link}
+        href={n.href}
+        label={n.label}
+        leftSection={<n.icon size={18} weight={active ? "bold" : "regular"} className={classes.linkIcon} />}
+        active={active}
+        className={classes.link}
+        onClick={close}
+      />
+    );
+  };
 
   return (
     <AppShell
-      header={{ height: 56, collapsed: false }}
-      navbar={{ width: 248, breakpoint: "sm", collapsed: { mobile: !opened } }}
+      header={{ height: { base: 52, md: 0 } }}
+      navbar={{ width: 236, breakpoint: "md", collapsed: { mobile: !opened } }}
       padding={0}
       classNames={{ navbar: classes.navbar, header: classes.header, main: classes.main }}
     >
-      <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-          <Group gap="sm" wrap="nowrap">
-            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Menu" />
-            <Link href="/tableau-de-bord" style={{ textDecoration: "none", color: "inherit" }}>
-              <Logo size="md" />
-            </Link>
-          </Group>
-          <Group gap="xs" wrap="nowrap">
-            <UnstyledButton onClick={spotlight.open} visibleFrom="sm" aria-label="Rechercher">
-              <Group gap={8} px={12} py={6} style={{ border: "1px solid var(--app-border)", borderRadius: 10, background: "var(--app-surface-muted)" }}>
-                <MagnifyingGlass size={15} />
-                <Text size="sm" c="dimmed" w={160}>
-                  Aller à…
-                </Text>
-                <Kbd size="xs">⌘ K</Kbd>
-              </Group>
-            </UnstyledButton>
-            {shop ? (
-              <Tooltip label={shop.provider === "mock" ? "Boutique de démonstration (client TikTok simulé)" : "Boutique TikTok Shop connectée"}>
-                <Badge component={Link} href="/boutique" variant="dot" color={shop.provider === "mock" ? "coral" : "mint"} size="lg" style={{ cursor: "pointer" }} visibleFrom="xs">
-                  {shop.name}
-                  {shop.provider === "mock" ? " · démo" : ""}
-                </Badge>
-              </Tooltip>
-            ) : (
-              <Badge component={Link} href="/boutique" variant="outline" color="gray" size="lg" style={{ cursor: "pointer" }}>
-                Boutique non connectée
-              </Badge>
-            )}
-            <ActionIcon size="lg" onClick={() => setColorScheme(scheme === "dark" ? "light" : "dark")} aria-label="Changer de thème">
-              {scheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-            </ActionIcon>
-          </Group>
+      <AppShell.Header hiddenFrom="md">
+        <Group h="100%" px="md" gap="sm" wrap="nowrap">
+          <Burger opened={opened} onClick={toggle} size="sm" color="var(--app-rail-text)" aria-label="Ouvrir le menu" />
+          <Logo inverted size="sm" />
         </Group>
       </AppShell.Header>
 
       <AppShell.Navbar p="sm">
         <AppShell.Section>
-          <Menu width={232} position="bottom-start" shadow="md">
+          <Group justify="space-between" px={6} pt={6} pb={14} visibleFrom="md">
+            <Logo inverted />
+          </Group>
+          <Menu width={228} position="bottom-start">
             <Menu.Target>
-              <UnstyledButton className={classes.orgButton}>
+              <UnstyledButton className={classes.railButton}>
                 <Group gap="sm" wrap="nowrap">
-                  <Avatar size={32} radius="md" color="ink" variant="filled">
-                    {orgName.slice(0, 2).toUpperCase()}
-                  </Avatar>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <Text size="sm" fw={620} truncate>
+                    <Text size="sm" fw={600} truncate c="#ffffff">
                       {orgName}
                     </Text>
-                    <Text size="xs" c="dimmed">
-                      {ROLE_LABEL[role] ?? role}
-                    </Text>
+                    <Text className={classes.meta}>{ROLE_LABEL[role] ?? role}</Text>
                   </div>
                   <CaretUpDown size={16} />
                 </Group>
@@ -178,50 +132,67 @@ export function AppFrame({ orgId, orgName, role, user, orgs, shop, children }: A
               </Menu.Item>
             </Menu.Dropdown>
           </Menu>
+          <UnstyledButton className={classes.search} onClick={spotlight.open} mt="sm" aria-label="Rechercher une page ou une action">
+            <Group gap={8} wrap="nowrap">
+              <MagnifyingGlass size={15} />
+              <span style={{ flex: 1 }}>Rechercher</span>
+              <span className={classes.kbd}>⌘K</span>
+            </Group>
+          </UnstyledButton>
         </AppShell.Section>
 
-        <AppShell.Section grow component={ScrollArea} mt="sm">
+        <AppShell.Section grow component={ScrollArea} mt="md">
           <Stack gap={2}>{NAV.map(link)}</Stack>
-          <div className={classes.section}>Réglages</div>
+          <div className={classes.rule} />
           <Stack gap={2}>{SETTINGS.map(link)}</Stack>
         </AppShell.Section>
 
         <AppShell.Section>
-          <Menu width={232} position="top-start" shadow="md">
-            <Menu.Target>
-              <UnstyledButton className={classes.userButton}>
-                <Group gap="sm" wrap="nowrap">
-                  <Avatar src={user.image} size={32} radius="xl" color="coral">
-                    {user.name.slice(0, 1).toUpperCase()}
-                  </Avatar>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <Text size="sm" fw={560} truncate>
-                      {user.name}
-                    </Text>
-                    <Text size="xs" c="dimmed" truncate>
-                      {user.email}
-                    </Text>
-                  </div>
-                </Group>
-              </UnstyledButton>
-            </Menu.Target>
-            <Menu.Dropdown>
-              <Menu.Item leftSection={<GearSix size={14} />} component={Link} href="/parametres?onglet=securite">
-                Sécurité du compte
-              </Menu.Item>
-              <Menu.Item
-                color="coral"
-                leftSection={<SignOut size={14} />}
-                onClick={async () => {
-                  await authClient.signOut();
-                  router.push("/connexion");
-                  router.refresh();
-                }}
-              >
-                Se déconnecter
-              </Menu.Item>
-            </Menu.Dropdown>
-          </Menu>
+          <Text className={classes.meta} px={10} pb={10}>
+            {shop ? `Boutique : ${shop.name}${shop.provider === "mock" ? " (démonstration)" : ""}` : "Aucune boutique connectée"}
+          </Text>
+          <Group gap={4} wrap="nowrap">
+            <Menu width={228} position="top-start">
+              <Menu.Target>
+                <UnstyledButton className={classes.railButton} style={{ flex: 1, minWidth: 0 }}>
+                  <Group gap="sm" wrap="nowrap">
+                    <Avatar src={user.image} size={28} radius="xl" color="sapin" variant="filled">
+                      {user.name.slice(0, 1).toUpperCase()}
+                    </Avatar>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <Text size="sm" fw={500} truncate c="#ffffff">
+                        {user.name}
+                      </Text>
+                      <Text className={classes.meta} truncate>
+                        {user.email}
+                      </Text>
+                    </div>
+                  </Group>
+                </UnstyledButton>
+              </Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item leftSection={<GearSix size={14} />} component={Link} href="/parametres?onglet=securite">
+                  Sécurité du compte
+                </Menu.Item>
+                <Menu.Item
+                  color="brique"
+                  leftSection={<SignOut size={14} />}
+                  onClick={async () => {
+                    await authClient.signOut();
+                    router.push("/connexion");
+                    router.refresh();
+                  }}
+                >
+                  Se déconnecter
+                </Menu.Item>
+              </Menu.Dropdown>
+            </Menu>
+            <Tooltip label={scheme === "dark" ? "Thème clair" : "Thème sombre"}>
+              <ActionIcon size={36} color="var(--app-rail-text)" onClick={() => setColorScheme(scheme === "dark" ? "light" : "dark")} aria-label="Changer de thème">
+                {scheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              </ActionIcon>
+            </Tooltip>
+          </Group>
         </AppShell.Section>
       </AppShell.Navbar>
 
@@ -234,7 +205,7 @@ export function AppFrame({ orgId, orgName, role, user, orgs, shop, children }: A
         shortcut={["mod + K"]}
         nothingFound="Aucun résultat"
         highlightQuery
-        searchProps={{ leftSection: <MagnifyingGlass size={18} />, placeholder: "Rechercher une page ou une action…" }}
+        searchProps={{ leftSection: <MagnifyingGlass size={18} />, placeholder: "Aller à une page ou lancer une action" }}
       />
     </AppShell>
   );

@@ -1,20 +1,16 @@
 import { Group, Text } from "@mantine/core";
 
-export function Logo({ inverted = false, size = "lg" }: { inverted?: boolean; size?: "md" | "lg" }) {
-  const px = size === "lg" ? 30 : 26;
+/** Wordmark + mark. The mark is the stage track (the product's signature), four steps done, one to go. */
+export function Logo({ inverted = false, size = "md" }: { inverted?: boolean; size?: "sm" | "md" }) {
+  const seg = size === "md" ? 5 : 4;
   return (
-    <Group gap={10} wrap="nowrap">
-      <svg width={px} height={px} viewBox="0 0 32 32" aria-hidden>
-        <defs>
-          <linearGradient id="sa-g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#776cc6" />
-            <stop offset="1" stopColor="#ef5649" />
-          </linearGradient>
-        </defs>
-        <rect width="32" height="32" rx="9" fill="url(#sa-g)" />
-        <path d="M11 20.5c1.2 1.3 3 2 5 2 2.9 0 5-1.4 5-3.6 0-4.6-9.6-2.6-9.6-6.9 0-1.7 1.7-3 4.3-3 1.7 0 3.2.6 4.2 1.6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+    <Group gap={10} wrap="nowrap" c={inverted ? "#eef7f3" : undefined}>
+      <svg width={seg * 5 + 8} height={14} viewBox={`0 0 ${seg * 5 + 8} 14`} aria-hidden>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <rect key={i} x={i * (seg + 2)} y={i === 4 ? 5 : 5 - i} width={seg} height={i === 4 ? 4 : 4 + i * 2.5} rx={1} fill="currentColor" opacity={i === 4 ? 0.35 : 1} />
+        ))}
       </svg>
-      <Text fw={680} fz={size === "lg" ? 19 : 17} c={inverted ? "white" : undefined} style={{ letterSpacing: "-0.01em" }}>
+      <Text fw={700} fz={size === "md" ? 17 : 15} c="inherit" style={{ letterSpacing: "-0.01em" }}>
         ShopAgent
       </Text>
     </Group>

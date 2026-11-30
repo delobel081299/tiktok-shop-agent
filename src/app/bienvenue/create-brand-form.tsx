@@ -39,7 +39,7 @@ export function CreateBrandForm({
   return (
     <Stack gap="lg">
       <div>
-        <Title order={2}>{isAdditional ? "Nouvelle marque" : `Bienvenue ${firstName} 👋`}</Title>
+        <Title order={2}>{isAdditional ? "Nouvelle marque" : `Bienvenue ${firstName}`}</Title>
         <Text c="dimmed" size="sm" mt={4}>
           {isAdditional ? "Chaque marque a sa boutique, son équipe et ses données, totalement séparées." : "Commençons par créer votre marque. Vous pourrez inviter votre équipe ou votre agence ensuite."}
         </Text>

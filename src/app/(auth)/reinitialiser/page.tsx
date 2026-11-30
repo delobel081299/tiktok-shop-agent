@@ -26,7 +26,7 @@ function ResetForm() {
 
   if (!token || params.get("error")) {
     return (
-      <Alert color="coral" variant="light">
+      <Alert color="brique" variant="light">
         Ce lien est invalide ou a expiré.{" "}
         <Anchor component={Link} href="/mot-de-passe-oublie">
           Faire une nouvelle demande

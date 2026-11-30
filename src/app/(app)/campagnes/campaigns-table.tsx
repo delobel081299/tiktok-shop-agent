@@ -1,7 +1,6 @@
 "use client";
 
-import { Badge, Button, Card, Center, Stack, Text, ThemeIcon } from "@mantine/core";
-import { PaperPlaneTilt } from "@phosphor-icons/react";
+import { Badge, Button, Paper, Stack, Text, Title } from "@mantine/core";
 import { DataTable } from "mantine-datatable";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,26 +25,23 @@ export function CampaignsTable({ campaigns }: { campaigns: Row[] }) {
   const router = useRouter();
   if (campaigns.length === 0) {
     return (
-      <Card padding="xl">
-        <Center>
-          <Stack align="center" gap="sm" maw={420} ta="center" py="xl">
-            <ThemeIcon size={56} radius="xl" variant="light">
-              <PaperPlaneTilt size={28} />
-            </ThemeIcon>
-            <Text fw={600}>Aucune campagne pour l’instant</Text>
-            <Text size="sm" c="dimmed">
-              Sélectionnez des créateurs dans l’onglet Créateurs, ou créez directement une campagne : l’IA rédige un message pour chacun, vous validez avant l’envoi.
-            </Text>
-            <Button component={Link} href="/campagnes/nouvelle" mt="sm">
-              Créer ma première campagne
-            </Button>
-          </Stack>
-        </Center>
-      </Card>
+      <Paper withBorder p="xl">
+        <Stack align="flex-start" gap="sm" maw={560}>
+          <Title order={2} size="h3">
+            Aucune campagne pour l’instant
+          </Title>
+          <Text size="sm" c="dimmed">
+            Une campagne invite une sélection de créateurs avec une commission. L’IA écrit un message pour chacun, et rien ne part avant votre validation.
+          </Text>
+          <Button component={Link} href="/campagnes/nouvelle" mt="xs">
+            Créer une campagne
+          </Button>
+        </Stack>
+      </Paper>
     );
   }
   return (
-    <Card padding={0}>
+    <Paper withBorder>
       <DataTable
         highlightOnHover
         verticalSpacing="md"
@@ -77,12 +73,12 @@ export function CampaignsTable({ campaigns }: { campaigns: Row[] }) {
             accessor: "accepted",
             title: "Acceptation",
             textAlign: "right",
-            render: (c) => (c.invited ? `${c.accepted}/${c.invited} · ${formatPercent(c.accepted / c.invited, 0)}` : "—"),
+            render: (c) => (c.invited ? `${formatPercent(c.accepted / c.invited, 0)} (${c.accepted} sur ${c.invited})` : "–"),
           },
-          { accessor: "gmvCents", title: "Ventes", textAlign: "right", render: (c) => (c.gmvCents ? formatEuros(c.gmvCents) : "—") },
+          { accessor: "gmvCents", title: "Ventes", textAlign: "right", render: (c) => (c.gmvCents ? formatEuros(c.gmvCents) : "–") },
           { accessor: "createdAt", title: "Créée le", textAlign: "right", render: (c) => formatDate(c.createdAt) },
         ]}
       />
-    </Card>
+    </Paper>
   );
 }

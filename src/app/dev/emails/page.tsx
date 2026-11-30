@@ -23,7 +23,7 @@ export default function DevEmailsPage() {
               <div>
                 <Text fw={600}>{m.subject}</Text>
                 <Text size="xs" c="dimmed">
-                  À : {m.to.join(", ")} · {new Date(m.sentAt).toLocaleString("fr-FR")}
+                  À : {m.to.join(", ")}, le {new Date(m.sentAt).toLocaleString("fr-FR")}
                 </Text>
               </div>
               <Badge>{m.tag}</Badge>

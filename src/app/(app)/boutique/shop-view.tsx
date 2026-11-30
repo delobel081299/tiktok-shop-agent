@@ -1,8 +1,8 @@
 "use client";
 
-import { Alert, Avatar, Badge, Button, Card, Group, Stack, Text, ThemeIcon, Title } from "@mantine/core";
+import { Alert, Avatar, Badge, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
-import { ArrowsClockwise, CheckCircle, LinkBreak, Plugs, Storefront, WarningCircle } from "@phosphor-icons/react";
+import { ArrowsClockwise, CheckCircle, LinkBreak, Plugs, WarningCircle } from "@phosphor-icons/react";
 import { DataTable } from "mantine-datatable";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -35,7 +35,7 @@ export function ShopView({ shop, products, canManage, flash }: Props) {
   return (
     <Stack gap="lg">
       {flash === "connected" && (
-        <Alert color="mint" variant="light" icon={<CheckCircle size={20} />} title="Boutique connectée">
+        <Alert color="sapin" variant="light" icon={<CheckCircle size={20} />} title="Boutique connectée">
           Votre catalogue est synchronisé. Étape suivante : trouver des créateurs pour vos produits.
           <Button size="xs" mt="sm" display="block" onClick={() => router.push("/createurs")}>
             Découvrir des créateurs
@@ -43,24 +43,21 @@ export function ShopView({ shop, products, canManage, flash }: Props) {
         </Alert>
       )}
       {flash === "welcome" && !shop && (
-        <Alert color="ink" variant="light" title="Votre marque est créée 🎉">
+        <Alert color="sapin" variant="light" title="Votre marque est créée">
           Connectez maintenant votre boutique TikTok Shop. Vous pouvez aussi inviter votre équipe depuis la page Équipe.
         </Alert>
       )}
       {flash && flash !== "connected" && flash !== "welcome" && (
-        <Alert color="coral" variant="light" icon={<WarningCircle size={20} />}>
+        <Alert color="brique" variant="light" icon={<WarningCircle size={20} />}>
           {flash}
         </Alert>
       )}
 
       {!shop ? (
-        <Card padding="xl">
+        <Paper withBorder p="xl">
           <Group align="flex-start" wrap="nowrap" gap="lg">
-            <ThemeIcon size={52} radius="lg" variant="light" color="ink">
-              <Storefront size={28} />
-            </ThemeIcon>
             <Stack gap="sm" style={{ flex: 1 }}>
-              <Title order={3}>Connectez votre boutique</Title>
+              <Title order={2} size="h3">Connectez votre boutique</Title>
               <Text c="dimmed" size="sm" maw={620}>
                 Vous allez être redirigé vers TikTok Shop pour autoriser ShopAgent (lecture du catalogue, affiliation et messagerie créateurs). Vos accès sont chiffrés et
                 révocables à tout moment.
@@ -77,27 +74,22 @@ export function ShopView({ shop, products, canManage, flash }: Props) {
               </Group>
             </Stack>
           </Group>
-        </Card>
+        </Paper>
       ) : (
-        <Card>
+        <Paper withBorder p="lg">
           <Group justify="space-between" wrap="wrap" gap="md">
             <Group gap="md" wrap="nowrap">
-              <ThemeIcon size={48} radius="lg" variant="light" color={shop.provider === "mock" ? "coral" : "mint"}>
-                <Storefront size={26} />
-              </ThemeIcon>
               <div>
                 <Group gap="xs">
-                  <Title order={3}>{shop.name}</Title>
-                  <Badge color={shop.provider === "mock" ? "coral" : "mint"}>{shop.provider === "mock" ? "Démonstration" : "Connectée"}</Badge>
-                  <Badge color="gray" variant="outline">
-                    {shop.region}
-                  </Badge>
+                  <Title order={2} size="h3">{shop.name}</Title>
+                  <Badge color={shop.provider === "mock" ? "ambre" : "sapin"}>{shop.provider === "mock" ? "Démonstration" : "Connectée"}</Badge>
+                  <Badge color="gray">{shop.region === "FR" ? "France" : shop.region}</Badge>
                 </Group>
                 <Text size="sm" c="dimmed">
-                  Connectée le {formatDateTime(shop.connectedAt)} · Dernière synchro : {shop.lastSyncedAt ? formatDateTime(shop.lastSyncedAt) : "jamais"}
+                  Connectée le {formatDateTime(shop.connectedAt)}. Dernière synchronisation : {shop.lastSyncedAt ? formatDateTime(shop.lastSyncedAt) : "jamais"}.
                 </Text>
                 {shop.lastError && (
-                  <Text size="sm" c="coral">
+                  <Text size="sm" c="brique.7">
                     {shop.lastError}
                   </Text>
                 )}
@@ -120,14 +112,14 @@ export function ShopView({ shop, products, canManage, flash }: Props) {
               {canManage && (
                 <Button
                   variant="subtle"
-                  color="coral"
+                  color="brique"
                   leftSection={<LinkBreak size={16} />}
                   onClick={() =>
                     modals.openConfirmModal({
                       title: "Déconnecter la boutique ?",
                       children: <Text size="sm">Les synchronisations et relances s’arrêteront. Vos données restent disponibles et vous pourrez reconnecter la boutique.</Text>,
                       labels: { confirm: "Déconnecter", cancel: "Annuler" },
-                      confirmProps: { color: "coral" },
+                      confirmProps: { color: "brique" },
                       onConfirm: async () => {
                         unwrap(await disconnectShopAction(undefined), "Boutique déconnectée");
                         router.refresh();
@@ -140,14 +132,14 @@ export function ShopView({ shop, products, canManage, flash }: Props) {
               )}
             </Group>
           </Group>
-        </Card>
+        </Paper>
       )}
 
       {shop && (
-        <Card padding={0}>
+        <Paper withBorder>
           <Group justify="space-between" p="lg" pb="sm">
             <div>
-              <Title order={3}>Catalogue</Title>
+              <Title order={2} size="h3">Catalogue</Title>
               <Text size="sm" c="dimmed">
                 {products.length} produits actifs
               </Text>
@@ -164,7 +156,7 @@ export function ShopView({ shop, products, canManage, flash }: Props) {
                 title: "Produit",
                 render: (p) => (
                   <Group gap="sm" wrap="nowrap">
-                    <Avatar src={p.imageUrl} radius="md" size={36} />
+                    <Avatar src={p.imageUrl} radius="sm" size={32} />
                     <Text size="sm" fw={560}>
                       {p.title}
                     </Text>
@@ -176,7 +168,7 @@ export function ShopView({ shop, products, canManage, flash }: Props) {
               { accessor: "stock", title: "Stock", textAlign: "right", render: (p) => formatNumber(p.stock) },
             ]}
           />
-        </Card>
+        </Paper>
       )}
     </Stack>
   );

@@ -78,7 +78,7 @@ export function SettingsView(p: Props) {
         <Card maw={640}>
           <Group justify="space-between">
             <div>
-              <Title order={3}>Abonnement</Title>
+              <Title order={2} size="h3">Abonnement</Title>
               <Text size="sm" c="dimmed">
                 Offre {p.settings.plan === "trial" ? "d’essai" : p.settings.plan}
                 {p.settings.trialEndsAt ? ` jusqu’au ${formatDate(p.settings.trialEndsAt)}` : ""}
@@ -86,7 +86,7 @@ export function SettingsView(p: Props) {
             </div>
             <Badge size="lg">Essai</Badge>
           </Group>
-          <Alert mt="md" variant="light" color="ink">
+          <Alert mt="md" variant="light" color="sapin">
             La facturation (99 à 149 € par mois) arrive bientôt : vous serez prévenu avant la fin de l’essai.
           </Alert>
         </Card>
@@ -209,15 +209,15 @@ function SecuritySettings({ hasPassword, twoFactorEnabled }: { hasPassword: bool
         <Group justify="space-between" align="flex-start" wrap="wrap">
           <div>
             <Group gap="xs">
-              <Title order={3}>Double authentification (TOTP)</Title>
-              <Badge color={twoFactorEnabled ? "mint" : "gray"}>{twoFactorEnabled ? "Activée" : "Désactivée"}</Badge>
+              <Title order={2} size="h3">Double authentification (TOTP)</Title>
+              <Badge color={twoFactorEnabled ? "sapin" : "gray"}>{twoFactorEnabled ? "Activée" : "Désactivée"}</Badge>
             </Group>
             <Text size="sm" c="dimmed" mt={4} maw={480}>
               Un code à 6 chiffres depuis une application (Google Authenticator, 1Password…) est demandé à chaque connexion.
             </Text>
           </div>
           {hasPassword ? (
-            <Button variant={twoFactorEnabled ? "default" : "filled"} color={twoFactorEnabled ? "coral" : undefined} onClick={() => setAskPassword(twoFactorEnabled ? "disable" : "enable")}>
+            <Button variant={twoFactorEnabled ? "default" : "filled"} color={twoFactorEnabled ? "brique" : undefined} onClick={() => setAskPassword(twoFactorEnabled ? "disable" : "enable")}>
               {twoFactorEnabled ? "Désactiver" : "Activer"}
             </Button>
           ) : (
@@ -231,7 +231,7 @@ function SecuritySettings({ hasPassword, twoFactorEnabled }: { hasPassword: bool
       <Card>
         <Group justify="space-between" align="flex-start" wrap="wrap">
           <div>
-            <Title order={3}>Clés d’accès (passkeys)</Title>
+            <Title order={2} size="h3">Clés d’accès (passkeys)</Title>
             <Text size="sm" c="dimmed" mt={4} maw={480}>
               Connectez-vous avec Face ID, Touch ID, Windows Hello ou une clé de sécurité, sans mot de passe.
             </Text>
@@ -264,7 +264,7 @@ function SecuritySettings({ hasPassword, twoFactorEnabled }: { hasPassword: bool
               <Button
                 size="xs"
                 variant="subtle"
-                color="coral"
+                color="brique"
                 onClick={async () => {
                   const { error } = await authClient.passkey.deletePasskey({ id: k.id });
                   if (error) return notifyError(authErrorMessage(error));
@@ -345,7 +345,7 @@ function ChangePassword() {
   const form = useForm({ mode: "uncontrolled", initialValues: { current: "", next: "", confirm: "" }, validate: schemaResolver(pwdSchema, { sync: true }) });
   return (
     <Card>
-      <Title order={3} mb="md">
+      <Title order={2} size="h3" mb="md">
         Mot de passe
       </Title>
       <form
@@ -376,7 +376,7 @@ function DataSettings({ orgName, canExport, canDelete }: { orgName: string; canE
   return (
     <Stack gap="lg" maw={760}>
       <Card>
-        <Title order={3}>Vos données</Title>
+        <Title order={2} size="h3">Vos données</Title>
         <Text size="sm" c="dimmed" mt={4}>
           ShopAgent ne conserve sur les créateurs que les données publiques fournies par l’API TikTok Shop (profil, statistiques agrégées). Les créateurs jamais contactés sont
           supprimés automatiquement après 90 jours sans mise à jour. Les accès TikTok sont chiffrés.
@@ -392,17 +392,17 @@ function DataSettings({ orgName, canExport, canDelete }: { orgName: string; canE
           )}
         </Group>
       </Card>
-      <Card style={{ borderColor: "var(--mantine-color-coral-3)" }}>
+      <Card style={{ borderColor: "var(--mantine-color-brique-3)" }}>
         <Group gap="xs">
-          <Warning size={20} color="var(--mantine-color-coral-6)" />
-          <Title order={3}>Supprimer la marque</Title>
+          <Warning size={20} color="var(--mantine-color-brique-6)" />
+          <Title order={2} size="h3">Supprimer la marque</Title>
         </Group>
         <Text size="sm" c="dimmed" mt={4}>
           Supprime définitivement la marque et toutes ses données : boutique, créateurs, campagnes, commandes, recommandations et accès de l’équipe. Action irréversible.
         </Text>
         <Button
           mt="md"
-          color="coral"
+          color="brique"
           variant="light"
           leftSection={<Trash size={16} />}
           disabled={!canDelete}
@@ -419,7 +419,7 @@ function DataSettings({ orgName, canExport, canDelete }: { orgName: string; canE
                 </Stack>
               ),
               labels: { confirm: "Supprimer définitivement", cancel: "Annuler" },
-              confirmProps: { color: "coral" },
+              confirmProps: { color: "brique" },
               onConfirm: async () => {
                 if (done(await deleteOrganizationAction(typed), "Marque supprimée")) {
                   router.push("/bienvenue");

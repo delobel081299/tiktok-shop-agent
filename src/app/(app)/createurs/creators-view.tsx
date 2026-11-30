@@ -5,7 +5,6 @@ import {
   Alert,
   Badge,
   Button,
-  Card,
   Group,
   Modal,
   MultiSelect,
@@ -21,7 +20,7 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useDebouncedCallback, useDisclosure } from "@mantine/hooks";
-import { ArrowsClockwise, Funnel, MagnifyingGlass, PaperPlaneTilt, Sparkle, Storefront } from "@phosphor-icons/react";
+import { ArrowsClockwise, MagnifyingGlass, PaperPlaneTilt, Storefront } from "@phosphor-icons/react";
 import { DataTable, type DataTableSortStatus } from "mantine-datatable";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -101,7 +100,7 @@ export function CreatorsView({ hasShop, aiEnabled, totalCached, pendingBatches, 
 
   if (!hasShop) {
     return (
-      <Alert color="ink" variant="light" icon={<Storefront size={20} />} title="Connectez d’abord votre boutique">
+      <Alert color="sapin" variant="light" icon={<Storefront size={20} />} title="Connectez d’abord votre boutique">
         La recherche de créateurs passe par l’API affiliation de TikTok Shop.{" "}
         <Button component={Link} href="/boutique" size="xs" ml="sm">
           Connecter la boutique
@@ -112,10 +111,10 @@ export function CreatorsView({ hasShop, aiEnabled, totalCached, pendingBatches, 
 
   return (
     <Stack gap="md">
-      <Card padding="md">
+      <Paper withBorder p="md">
         <Group gap="sm" align="flex-end" wrap="wrap">
           <Select
-            label="Scorer pour le produit"
+            label="Noter pour le produit"
             data={products}
             value={productId}
             onChange={(v) => setParam({ produit: v })}
@@ -174,12 +173,11 @@ export function CreatorsView({ hasShop, aiEnabled, totalCached, pendingBatches, 
             />
           )}
           <Group gap="xs" ml="auto">
-            <Button variant="default" leftSection={<Funnel size={16} />} onClick={discover.open}>
+            <Button variant="default" leftSection={<MagnifyingGlass size={16} />} onClick={discover.open}>
               Rechercher sur TikTok Shop
             </Button>
             <Button
-              leftSection={<Sparkle size={16} weight="fill" />}
-              variant="gradient"
+             
               disabled={!productId || creators.length === 0}
               loading={scoring}
               onClick={() =>
@@ -194,20 +192,20 @@ export function CreatorsView({ hasShop, aiEnabled, totalCached, pendingBatches, 
                 })
               }
             >
-              {unscored > 0 ? `Scorer ${unscored === creators.length ? "" : `${unscored} `}avec l’IA` : "Rescorer avec l’IA"}
+              {unscored > 0 ? `Noter ${unscored === creators.length ? "les créateurs" : `${unscored} créateurs`} avec l’IA` : "Renoter avec l’IA"}
             </Button>
           </Group>
         </Group>
         {!aiEnabled && (
           <Text size="xs" c="dimmed" mt="sm">
-            Mode sans clé IA : les scores et explications sont calculés par le moteur heuristique. Ajoutez ANTHROPIC_API_KEY pour l’analyse IA.
+            Sans clé d’API Anthropic, les scores et explications viennent du moteur de règles intégré.
           </Text>
         )}
         {pendingBatches > 0 && (
           <Group gap="xs" mt="sm">
-            <Badge color="ink" variant="dot">
-              {pendingBatches} lot{pendingBatches > 1 ? "s" : ""} IA en cours
-            </Badge>
+            <Text size="sm" c="dimmed">
+              {pendingBatches} lot{pendingBatches > 1 ? "s" : ""} de notation IA en cours de traitement
+            </Text>
             <Button
               size="compact-xs"
               variant="subtle"
@@ -224,9 +222,9 @@ export function CreatorsView({ hasShop, aiEnabled, totalCached, pendingBatches, 
             </Button>
           </Group>
         )}
-      </Card>
+      </Paper>
 
-      <Card padding={0}>
+      <Paper withBorder>
         <DataTable<CreatorRow>
           minHeight={240}
           highlightOnHover
@@ -262,25 +260,25 @@ export function CreatorsView({ hasShop, aiEnabled, totalCached, pendingBatches, 
               ),
             },
             { accessor: "followerCount", title: "Abonnés", sortable: true, textAlign: "right", render: (c) => formatCompact(c.followerCount) },
-            { accessor: "gmv30dCents", title: "GMV 30 j", sortable: true, textAlign: "right", render: (c) => (c.gmv30dCents ? formatEurosCompact(c.gmv30dCents) : "—") },
+            { accessor: "gmv30dCents", title: "GMV 30 j", sortable: true, textAlign: "right", render: (c) => (c.gmv30dCents ? formatEurosCompact(c.gmv30dCents) : "–") },
             { accessor: "engagementRate", title: "Engagement", sortable: true, textAlign: "right", render: (c) => formatPercent(c.engagementRate) },
             {
               accessor: "franceShare",
               title: "Audience FR",
               sortable: true,
               textAlign: "right",
-              render: (c) => (c.franceShare === null ? "—" : formatPercent(c.franceShare, 0)),
+              render: (c) => (c.franceShare === null ? "–" : formatPercent(c.franceShare, 0)),
             },
             {
               accessor: "score",
-              title: product ? "Score" : "Score",
+              title: "Score",
               sortable: true,
               textAlign: "center",
               render: (c) => <ScoreBadge score={c.score} explanation={c.scoreExplanation} strengths={c.scoreStrengths} risks={c.scoreRisks} source={c.scoreSource} />,
             },
           ]}
         />
-      </Card>
+      </Paper>
 
       <Affix position={{ bottom: 24, left: 0, right: 0 }} zIndex={150} style={{ display: "flex", justifyContent: "center", pointerEvents: "none" }}>
         <Transition transition="slide-up" mounted={selected.length > 0}>

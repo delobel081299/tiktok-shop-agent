@@ -3,8 +3,8 @@
 import { notifications } from "@mantine/notifications";
 import type { ActionResult } from "@/server/actions";
 
-export const notifySuccess = (message: string, title?: string) => notifications.show({ color: "mint", title, message, autoClose: 4000 });
-export const notifyError = (message: string, title = "Oups") => notifications.show({ color: "coral", title, message, autoClose: 7000 });
+export const notifySuccess = (message: string, title?: string) => notifications.show({ color: "sapin", title, message, autoClose: 4000 });
+export const notifyError = (message: string, title = "Oups") => notifications.show({ color: "brique", title, message, autoClose: 7000 });
 
 /** Show the error of a failed action; returns the data on success. */
 export function unwrap<T>(res: ActionResult<T>, success?: string): T | undefined {

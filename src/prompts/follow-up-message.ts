@@ -31,10 +31,10 @@ export function fallback(i: Input): string {
   const tu = i.tone === "décontracté";
   if (i.reason === "no_response") {
     return tu
-      ? `Coucou ${i.creatorName}, petit message pour savoir si notre proposition autour de « ${i.productTitle} » (${i.commissionPercent} % de commission) t’intéresse. Dis-nous si tu as des questions ! — ${i.brandName}`
-      : `Bonjour ${i.creatorName}, nous revenons vers vous au sujet de notre proposition autour de « ${i.productTitle} » (${i.commissionPercent} % de commission). N’hésitez pas si vous avez des questions. — ${i.brandName}`;
+      ? `Coucou ${i.creatorName}, petit message pour savoir si notre proposition autour de « ${i.productTitle} » (${i.commissionPercent} % de commission) t’intéresse. Dis-nous si tu as des questions ! L’équipe ${i.brandName}`
+      : `Bonjour ${i.creatorName}, nous revenons vers vous au sujet de notre proposition autour de « ${i.productTitle} » (${i.commissionPercent} % de commission). N’hésitez pas si vous avez des questions. L’équipe ${i.brandName}`;
   }
   return tu
-    ? `Hello ${i.creatorName}, tu as bien reçu « ${i.productTitle} » ? On a hâte de voir ta vidéo ! Si tu as besoin d’infos ou d’idées, on est là. — ${i.brandName}`
-    : `Bonjour ${i.creatorName}, nous espérons que « ${i.productTitle} » vous plaît. Avez-vous une date de publication en tête ? Nous restons disponibles pour vous aider. — ${i.brandName}`;
+    ? `Hello ${i.creatorName}, tu as bien reçu « ${i.productTitle} » ? On a hâte de voir ta vidéo ! Si tu as besoin d’infos ou d’idées, on est là. L’équipe ${i.brandName}`
+    : `Bonjour ${i.creatorName}, nous espérons que « ${i.productTitle} » vous plaît. Avez-vous une date de publication en tête ? Nous restons disponibles pour vous aider. L’équipe ${i.brandName}`;
 }

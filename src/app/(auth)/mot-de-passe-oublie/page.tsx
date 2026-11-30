@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
         </Text>
       </div>
       {sent ? (
-        <Alert color="ink" variant="light">
+        <Alert color="sapin" variant="light">
           Si un compte existe pour cette adresse, un e-mail vient de partir. Le lien est valable une heure.
         </Alert>
       ) : (

@@ -94,28 +94,35 @@ export async function generateWeeklyRecommendations(scope: OrgScope, now: Date, 
   });
 
   await db.transaction(async (tx) => {
-    // Replace this week's still-open recommendations; keep applied/dismissed history.
-    await tx.delete(recommendation).where(orgWhere(recommendation, scope, eq(recommendation.weekOf, week), eq(recommendation.status, "open")));
-    const resolved = await tx
-      .select({ collaborationId: recommendation.collaborationId, kind: recommendation.kind })
+    // Upsert this week's recommendations so ids stay stable while a user is acting on them.
+    // Applied/dismissed ones are kept as history and never re-opened; stale open ones are removed.
+    const existing = await tx
+      .select({ id: recommendation.id, collaborationId: recommendation.collaborationId, kind: recommendation.kind, status: recommendation.status })
       .from(recommendation)
       .where(orgWhere(recommendation, scope, eq(recommendation.weekOf, week)));
-    const skip = new Set(resolved.map((r) => `${r.kind}:${r.collaborationId}`));
-    const rows = candidates
-      .filter((c) => !skip.has(`${c.kind}:${c.collaborationId}`))
-      .map((c) => ({
-        organizationId: scope.orgId,
-        weekOf: week,
-        kind: c.kind,
-        collaborationId: c.collaborationId,
+    const byKey = new Map(existing.map((r) => [`${r.kind}:${r.collaborationId}`, r]));
+    const keep = new Set<string>();
+    for (const c of candidates) {
+      const key = `${c.kind}:${c.collaborationId}`;
+      const prev = byKey.get(key);
+      if (prev && prev.status !== "open") continue;
+      const values = {
         creatorId: c.creatorId,
         title: c.title,
         rationale: narrative.rationales.get(c.collaborationId) ?? c.rationale,
         suggestedCommissionBps: c.suggestedCommissionBps ?? null,
         priority: c.priority,
         source: narrative.rationales.has(c.collaborationId) ? ("ai" as const) : ("heuristic" as const),
-      }));
-    if (rows.length) await tx.insert(recommendation).values(rows);
+      };
+      if (prev) {
+        keep.add(prev.id);
+        await tx.update(recommendation).set(values).where(orgWhere(recommendation, scope, eq(recommendation.id, prev.id)));
+      } else {
+        await tx.insert(recommendation).values({ organizationId: scope.orgId, weekOf: week, kind: c.kind, collaborationId: c.collaborationId, ...values });
+      }
+    }
+    const stale = existing.filter((r) => r.status === "open" && !keep.has(r.id)).map((r) => r.id);
+    if (stale.length) await tx.delete(recommendation).where(orgWhere(recommendation, scope, inArray(recommendation.id, stale)));
     await tx
       .insert(weeklyDigest)
       .values({ organizationId: scope.orgId, weekOf: week, summary: narrative.summary, source: narrative.source })

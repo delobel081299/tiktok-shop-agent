@@ -1,98 +1,81 @@
 "use client";
 
-import { AreaChart, BarChart } from "@mantine/charts";
-import { Avatar, Badge, Button, Card, Grid, Group, Progress, SegmentedControl, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, CheckCircle, Circle } from "@phosphor-icons/react";
+import { AreaChart } from "@mantine/charts";
+import { Anchor, Avatar, Button, Checkbox, Grid, Group, Paper, SegmentedControl, Stack, Text, Title } from "@mantine/core";
 import { DataTable } from "mantine-datatable";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { formatEuros, formatEurosCompact, formatNumber, formatPercent } from "@/components/format";
-import { STAGE_COLORS } from "@/components/status";
-import { STAGE_LABELS, type Stage } from "@/server/domain/pipeline";
+import { StageTrack } from "@/components/stage-track";
+import { PIPELINE_COLUMNS, STAGE_LABELS, type Stage } from "@/server/domain/pipeline";
 import type { Kpis } from "@/server/services/analytics";
+import classes from "./dashboard.module.css";
 
 interface Props {
   days: number;
   kpis: Kpis;
   series: { day: string; label: string; gmv: number; commission: number; orders: number }[];
-  topCreators: { creatorId: string; handle: string; displayName: string; avatarUrl: string | null; gmvCents: number; orders: number; commissionCents: number }[];
+  topCreators: { creatorId: string; handle: string; displayName: string; avatarUrl: string | null; gmvCents: number; orders: number; commissionCents: number; stage: Stage }[];
   products: { productId: string; title: string; imageUrl: string | null; gmvCents: number; orders: number; units: number; commissionCents: number; creators: number }[];
   funnel: Record<string, number>;
   onboarding: { shop: boolean; creators: boolean; campaign: boolean; sent: boolean };
 }
 
-function Delta({ cur, prev }: { cur: number; prev: number }) {
-  if (prev === 0) return cur > 0 ? <Badge color="mint" size="sm">Nouveau</Badge> : null;
+function delta(cur: number, prev: number, days: number): string {
+  if (prev === 0) return cur > 0 ? `Pas de ventes sur les ${days} jours précédents` : "Aucune vente pour l’instant";
   const d = (cur - prev) / prev;
-  const up = d >= 0;
-  return (
-    <Badge size="sm" color={up ? "mint" : "coral"} leftSection={up ? <ArrowUpRight size={11} /> : <ArrowDownRight size={11} />}>
-      {formatPercent(Math.abs(d), 0)}
-    </Badge>
-  );
-}
-
-function Stat({ label, value, extra }: { label: string; value: string; extra?: React.ReactNode }) {
-  return (
-    <Card padding="lg">
-      <Text size="sm" c="dimmed" fw={500}>
-        {label}
-      </Text>
-      <Group gap="xs" mt={6} align="baseline">
-        <Text fz={26} fw={680} style={{ letterSpacing: "-0.02em" }}>
-          {value}
-        </Text>
-        {extra}
-      </Group>
-    </Card>
-  );
+  return `${d >= 0 ? "+" : "−"}${formatPercent(Math.abs(d), 0)} par rapport aux ${days} jours précédents`;
 }
 
 function Onboarding({ o }: { o: Props["onboarding"] }) {
   const steps = [
     { done: o.shop, label: "Connecter la boutique TikTok Shop", href: "/boutique" },
-    { done: o.creators, label: "Trouver et scorer des créateurs", href: "/createurs" },
+    { done: o.creators, label: "Trouver et noter des créateurs", href: "/createurs" },
     { done: o.campaign, label: "Préparer une campagne d’invitations", href: "/campagnes/nouvelle" },
     { done: o.sent, label: "Valider les messages et envoyer", href: "/campagnes" },
   ];
   const next = steps.find((s) => !s.done);
   if (!next) return null;
   return (
-    <Card padding="lg" style={{ background: "linear-gradient(120deg, var(--mantine-color-ink-0), var(--app-surface) 70%)" }}>
-      <Group justify="space-between" align="flex-start" wrap="wrap">
-        <Stack gap="xs">
-          <Title order={3}>Mise en route</Title>
+    <Paper withBorder p="lg">
+      <Group justify="space-between" align="flex-start" wrap="wrap" gap="lg">
+        <Stack gap={10}>
+          <Title order={2} size="h3">
+            Mise en route
+          </Title>
           {steps.map((s) => (
-            <Group key={s.label} gap="xs">
-              {s.done ? <CheckCircle size={18} weight="fill" color="var(--mantine-color-mint-6)" /> : <Circle size={18} color="var(--app-text-muted)" />}
-              <Text size="sm" td={s.done ? "line-through" : undefined} c={s.done ? "dimmed" : undefined}>
-                {s.label}
-              </Text>
-            </Group>
+            <Checkbox key={s.label} checked={s.done} readOnly label={s.label} color="sapin" styles={{ label: { textDecoration: s.done ? "line-through" : undefined, color: s.done ? "var(--app-text-muted)" : undefined } }} />
           ))}
         </Stack>
-        <Button component={Link} href={next.href} rightSection={<ArrowRight size={16} />}>
+        <Button component={Link} href={next.href}>
           {next.label}
         </Button>
       </Group>
-    </Card>
+    </Paper>
   );
 }
 
 export function Dashboard({ days, kpis: k, series, topCreators, products, funnel, onboarding }: Props) {
   const router = useRouter();
   const pathname = usePathname();
-  const funnelStages: Stage[] = ["invited", "accepted", "sample_sent", "video_posted", "generating_sales"];
-  // Cumulative funnel: a creator in "video_posted" also went through earlier stages.
-  const reached = funnelStages.map((s, i) => ({ stage: s, n: funnelStages.slice(i).reduce((a, x) => a + (funnel[x] ?? 0), 0) + (i === 0 ? (funnel.declined ?? 0) + (funnel.expired ?? 0) + (funnel.stopped ?? 0) : 0) }));
-  const maxReached = Math.max(1, reached[0]?.n ?? 1);
+  // Cumulative: a creator at "Vidéo" went through every earlier stage.
+  const ended = (funnel.declined ?? 0) + (funnel.expired ?? 0) + (funnel.stopped ?? 0);
+  const reached = PIPELINE_COLUMNS.map((s, i) => ({
+    stage: s,
+    n: PIPELINE_COLUMNS.slice(i).reduce((a, x) => a + (funnel[x] ?? 0), 0) + (i === 0 ? ended : 0),
+  }));
+  const max = Math.max(1, reached[0]!.n);
 
   return (
     <Stack gap="lg">
       <Onboarding o={onboarding} />
-      <Group justify="space-between">
-        <Title order={2}>Ventes affiliées</Title>
+
+      <Group justify="space-between" align="center">
+        <Title order={2} size="h3">
+          Sur {days} jours
+        </Title>
         <SegmentedControl
+          size="xs"
           value={String(days)}
           onChange={(v) => router.replace(`${pathname}?periode=${v}`, { scroll: false })}
           data={[
@@ -102,88 +85,116 @@ export function Dashboard({ days, kpis: k, series, topCreators, products, funnel
           ]}
         />
       </Group>
-      <SimpleGrid cols={{ base: 1, xs: 2, lg: 4 }}>
-        <Stat label="GMV affilié" value={formatEuros(k.gmvCents)} extra={<Delta cur={k.gmvCents} prev={k.gmvPrevCents} />} />
-        <Stat label="Commandes" value={formatNumber(k.orders)} extra={<Delta cur={k.orders} prev={k.ordersPrev} />} />
-        <Stat label="Commissions versées" value={formatEuros(k.commissionCents)} />
-        <Stat
-          label="Taux d’acceptation"
-          value={k.acceptanceRate === null ? "—" : formatPercent(k.acceptanceRate, 0)}
-          extra={
-            <Text size="xs" c="dimmed">
-              {k.accepted}/{k.invited}
-            </Text>
-          }
-        />
-      </SimpleGrid>
+
+      <div className={classes.strip}>
+        <div className={classes.cell}>
+          <Text size="sm" c="dimmed">
+            Ventes affiliées (GMV)
+          </Text>
+          <div className={classes.figure}>{formatEuros(k.gmvCents)}</div>
+          <Text size="xs" c="dimmed" mt={6}>
+            {delta(k.gmvCents, k.gmvPrevCents, days)}
+          </Text>
+        </div>
+        <div className={classes.cell}>
+          <Text size="sm" c="dimmed">
+            Commandes
+          </Text>
+          <div className={classes.figure}>{formatNumber(k.orders)}</div>
+          <Text size="xs" c="dimmed" mt={6}>
+            {delta(k.orders, k.ordersPrev, days)}
+          </Text>
+        </div>
+        <div className={classes.cell}>
+          <Text size="sm" c="dimmed">
+            Commissions dues
+          </Text>
+          <div className={classes.figure}>{formatEuros(k.commissionCents)}</div>
+          <Text size="xs" c="dimmed" mt={6}>
+            {k.activeCreators} créateur{k.activeCreators > 1 ? "s" : ""} ayant vendu
+          </Text>
+        </div>
+        <div className={classes.cell}>
+          <Text size="sm" c="dimmed">
+            Taux d’acceptation
+          </Text>
+          <div className={classes.figure}>{k.acceptanceRate === null ? "–" : formatPercent(k.acceptanceRate, 0)}</div>
+          <Text size="xs" c="dimmed" mt={6}>
+            {k.accepted} acceptations sur {k.invited} invitations
+          </Text>
+        </div>
+      </div>
 
       <Grid gap="lg">
         <Grid.Col span={{ base: 12, lg: 8 }}>
-          <Card h="100%">
-            <Group justify="space-between" mb="md">
-              <div>
-                <Text fw={620}>Évolution des ventes</Text>
-                <Text size="xs" c="dimmed">
-                  GMV et commissions par jour · {k.activeCreators} créateur{k.activeCreators > 1 ? "s" : ""} ayant vendu
-                </Text>
-              </div>
-            </Group>
-            <AreaChart
-              h={280}
-              data={series}
-              dataKey="label"
-              curveType="monotone"
-              withGradient
-              gridAxis="y"
-              tickLine="none"
-              valueFormatter={(v) => formatEurosCompact(Math.round(v * 100))}
-              series={[
-                { name: "gmv", label: "GMV", color: "ink.6" },
-                { name: "commission", label: "Commissions", color: "coral.5" },
-              ]}
-              xAxisProps={{ interval: days > 30 ? 13 : days > 7 ? 4 : 0 }}
-              withLegend
-              legendProps={{ verticalAlign: "top", height: 40 }}
-            />
-          </Card>
+          <Paper withBorder h="100%">
+            <div className={classes.panelHead}>
+              <Title order={2} size="h3">
+                Ventes par jour
+              </Title>
+            </div>
+            <div style={{ padding: "0 12px 16px 4px" }}>
+              <AreaChart
+                h={260}
+                data={series}
+                dataKey="label"
+                curveType="monotone"
+                withDots={false}
+                fillOpacity={0.12}
+                gridAxis="y"
+                tickLine="none"
+                strokeWidth={2}
+                valueFormatter={(v) => formatEurosCompact(Math.round(v * 100))}
+                series={[
+                  { name: "gmv", label: "GMV", color: "sapin.6" },
+                  { name: "commission", label: "Commissions", color: "gray.5" },
+                ]}
+                xAxisProps={{ interval: days > 30 ? 13 : days > 7 ? 4 : 0 }}
+                withLegend
+                legendProps={{ verticalAlign: "top", height: 36 }}
+              />
+            </div>
+          </Paper>
         </Grid.Col>
         <Grid.Col span={{ base: 12, lg: 4 }}>
-          <Card h="100%">
-            <Text fw={620}>Entonnoir créateurs</Text>
-            <Text size="xs" c="dimmed" mb="md">
-              Toutes campagnes confondues
-            </Text>
-            <Stack gap="sm">
-              {reached.map((r) => (
-                <div key={r.stage}>
-                  <Group justify="space-between" mb={4}>
-                    <Text size="sm">{STAGE_LABELS[r.stage]}</Text>
-                    <Text size="sm" fw={600}>
-                      {r.n}
-                    </Text>
-                  </Group>
-                  <Progress value={(r.n / maxReached) * 100} color={STAGE_COLORS[r.stage]} size="md" radius="xl" />
+          <Paper withBorder h="100%" p="lg" pt={18}>
+            <Group justify="space-between" mb="sm">
+              <Title order={2} size="h3">
+                Où en sont vos créateurs
+              </Title>
+            </Group>
+            {reached.map((r) => (
+              <div key={r.stage} className={classes.funnelRow}>
+                <Text size="sm">{STAGE_LABELS[r.stage]}</Text>
+                <div className={classes.bar}>
+                  <div className={classes.barFill} style={{ width: `${(r.n / max) * 100}%` }} />
                 </div>
-              ))}
-            </Stack>
-          </Card>
+                <Text size="sm" fw={600} ta="right" className="sa-figure">
+                  {r.n}
+                </Text>
+              </div>
+            ))}
+            <Anchor component={Link} href="/pipeline" size="sm" mt="sm" display="inline-block">
+              Ouvrir le pipeline
+            </Anchor>
+          </Paper>
         </Grid.Col>
       </Grid>
 
       <Grid gap="lg">
-        <Grid.Col span={{ base: 12, lg: 6 }}>
-          <Card padding={0} h="100%">
-            <Group justify="space-between" p="lg" pb="xs">
-              <Text fw={620}>Meilleurs créateurs</Text>
-              <Button component={Link} href="/pipeline" variant="subtle" size="xs" rightSection={<ArrowRight size={12} />}>
-                Pipeline
-              </Button>
-            </Group>
+        <Grid.Col span={{ base: 12, lg: 7 }}>
+          <Paper withBorder h="100%">
+            <div className={classes.panelHead}>
+              <Title order={2} size="h3">
+                Meilleurs créateurs
+              </Title>
+            </div>
             <DataTable
               minHeight={160}
               noRecordsText="Pas encore de ventes sur la période"
               records={topCreators}
               idAccessor="creatorId"
+              verticalSpacing="sm"
               columns={[
                 {
                   accessor: "handle",
@@ -197,36 +208,42 @@ export function Dashboard({ days, kpis: k, series, topCreators, products, funnel
                     </Group>
                   ),
                 },
-                { accessor: "orders", title: "Cmd.", textAlign: "right" },
+                { accessor: "stage", title: "Étape", render: (c) => <StageTrack stage={c.stage} size="sm" /> },
+                { accessor: "orders", title: "Commandes", textAlign: "right" },
                 { accessor: "gmvCents", title: "GMV", textAlign: "right", render: (c) => formatEuros(c.gmvCents) },
                 { accessor: "commissionCents", title: "Commission", textAlign: "right", render: (c) => formatEuros(c.commissionCents) },
               ]}
             />
-          </Card>
+          </Paper>
         </Grid.Col>
-        <Grid.Col span={{ base: 12, lg: 6 }}>
-          <Card h="100%">
-            <Text fw={620} mb="md">
-              Ventes par produit
-            </Text>
-            {products.length === 0 ? (
-              <Text size="sm" c="dimmed">
-                Pas encore de ventes sur la période.
-              </Text>
-            ) : (
-              <BarChart
-                h={Math.max(160, products.length * 44)}
-                data={products.map((p) => ({ produit: p.title.length > 26 ? `${p.title.slice(0, 25)}…` : p.title, GMV: p.gmvCents / 100 }))}
-                dataKey="produit"
-                orientation="vertical"
-                yAxisProps={{ width: 170 }}
-                gridAxis="none"
-                valueFormatter={(v) => formatEurosCompact(Math.round(v * 100))}
-                series={[{ name: "GMV", color: "ink.5" }]}
-                barProps={{ radius: 6 }}
-              />
-            )}
-          </Card>
+        <Grid.Col span={{ base: 12, lg: 5 }}>
+          <Paper withBorder h="100%">
+            <div className={classes.panelHead}>
+              <Title order={2} size="h3">
+                Ventes par produit
+              </Title>
+            </div>
+            <DataTable
+              minHeight={160}
+              noRecordsText="Pas encore de ventes sur la période"
+              records={products}
+              idAccessor="productId"
+              verticalSpacing="sm"
+              columns={[
+                {
+                  accessor: "title",
+                  title: "Produit",
+                  render: (p) => (
+                    <Text size="sm" lineClamp={1}>
+                      {p.title}
+                    </Text>
+                  ),
+                },
+                { accessor: "units", title: "Unités", textAlign: "right" },
+                { accessor: "gmvCents", title: "GMV", textAlign: "right", render: (p) => formatEuros(p.gmvCents) },
+              ]}
+            />
+          </Paper>
         </Grid.Col>
       </Grid>
     </Stack>

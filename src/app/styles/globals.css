@@ -3,14 +3,69 @@ body {
   background: var(--app-canvas);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+}
+
+body {
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 ::selection {
-  background: var(--mantine-color-ink-2);
-  color: var(--mantine-color-ink-9);
+  background: var(--mantine-color-sapin-2);
+  color: var(--mantine-color-sapin-9);
 }
 
-/* mantine-datatable: blend with app surfaces */
+/* Figures never jump: tabular numerals in tables and anything marked as a figure. */
+table,
+.sa-figure {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Press feedback (theme.activeClassName) */
+.sa-press {
+  transition: transform 120ms ease-out;
+}
+.sa-press:active {
+  transform: scale(0.97);
+}
+
+/* Browser surfaces carry the palette too */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mantine-color-gray-4) transparent;
+}
+:focus-visible {
+  outline-color: var(--mantine-color-sapin-6);
+}
+a {
+  text-underline-offset: 0.18em;
+}
+
 .mantine-datatable {
   --mantine-datatable-border-color: var(--app-border);
+}
+.mantine-datatable thead th {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 560;
+  color: var(--app-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

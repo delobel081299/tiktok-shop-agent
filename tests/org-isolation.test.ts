@@ -179,6 +179,13 @@ describe("organization isolation", () => {
     expect(recs.some((r) => B.recommendationIds.includes(r.id))).toBe(false);
   });
 
+  it("re-running the weekly analysis keeps recommendation ids stable", async () => {
+    const before = (await listRecommendations(A.ctx, A.week)).map((r) => r.id).sort();
+    await generateWeeklyRecommendations(A.ctx, new Date(), { sendEmail: false });
+    const after = (await listRecommendations(A.ctx, A.week)).map((r) => r.id).sort();
+    expect(after).toEqual(before);
+  });
+
   it("exports only the brand's own data", async () => {
     const dump = await exportOrganizationData(A.ctx);
     const json = JSON.stringify(dump);

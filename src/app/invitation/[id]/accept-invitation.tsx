@@ -30,7 +30,7 @@ export function AcceptInvitation(p: { id: string; valid: boolean; orgName: strin
         </Text>
       </div>
       {p.wrongEmail && (
-        <Alert color="coral" variant="light">
+        <Alert color="brique" variant="light">
           Cette invitation a été envoyée à {p.invitedEmail}. Connectez-vous avec cette adresse pour l’accepter.
         </Alert>
       )}

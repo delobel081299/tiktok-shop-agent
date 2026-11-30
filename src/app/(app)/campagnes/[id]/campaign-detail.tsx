@@ -1,8 +1,8 @@
 "use client";
 
-import { ActionIcon, Alert, Anchor, Avatar, Badge, Button, Card, Group, Menu, Modal, Progress, SimpleGrid, Stack, Text, Textarea, Title, Tooltip } from "@mantine/core";
+import { ActionIcon, Alert, Anchor, Avatar, Badge, Button, Group, Menu, Modal, Paper, Progress, Stack, Text, Textarea, Title, Tooltip } from "@mantine/core";
 import { modals } from "@mantine/modals";
-import { ArrowLeft, ArrowsClockwise, Check, DotsThree, Kanban, PaperPlaneTilt, PencilSimple, Sparkle, Trash, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowsClockwise, Check, DotsThree, Kanban, PaperPlaneTilt, PencilSimple, Trash, X } from "@phosphor-icons/react";
 import { DataTable } from "mantine-datatable";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +11,9 @@ import { CreatorCell } from "@/components/creator-cell";
 import { formatBps, formatCompact, formatDate, formatEurosCompact } from "@/components/format";
 import { done, notifySuccess, unwrap } from "@/components/notify";
 import { ScoreBadge } from "@/components/score-badge";
-import { CAMPAIGN_STATUS, MESSAGE_STATUS, STAGE_COLORS } from "@/components/status";
+import { CAMPAIGN_STATUS, MESSAGE_STATUS } from "@/components/status";
+import { StageTrack } from "@/components/stage-track";
+import classes from "./campaign-detail.module.css";
 import { STAGE_LABELS, type Stage } from "@/server/domain/pipeline";
 import {
   archiveCampaignAction,
@@ -100,10 +102,7 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
               {CAMPAIGN_STATUS[campaign.status]?.label}
             </Badge>
           </Group>
-          <Text size="sm" c="dimmed">
-            Commission {formatBps(campaign.commissionBps)} · Ton {campaign.tone} · {campaign.offerFreeSample ? "Échantillon offert" : "Sans échantillon"} · Relance à J+
-            {campaign.followUpAfterDays} ({campaign.maxFollowUps} max.){campaign.endsAt ? ` · Jusqu’au ${formatDate(campaign.endsAt)}` : ""}
-          </Text>
+
         </Stack>
         <Group gap="sm">
           {!editable && (
@@ -146,13 +145,13 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
             <Menu.Dropdown>
               {editable && canDelete && (
                 <Menu.Item
-                  color="coral"
+                  color="brique"
                   leftSection={<Trash size={14} />}
                   onClick={() =>
                     modals.openConfirmModal({
                       title: "Supprimer ce brouillon ?",
                       labels: { confirm: "Supprimer", cancel: "Annuler" },
-                      confirmProps: { color: "coral" },
+                      confirmProps: { color: "brique" },
                       onConfirm: () =>
                         run(async () => {
                           if (done(await deleteDraftCampaignAction(campaign.id), "Brouillon supprimé")) router.push("/campagnes");
@@ -171,46 +170,48 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
         </Group>
       </Group>
 
-      <SimpleGrid cols={{ base: 1, sm: 2, lg: products.length > 2 ? 3 : 2 }}>
-        {products.map((p) => (
-          <Card key={p.id} padding="md">
-            <Group wrap="nowrap">
-              <Avatar src={p.imageUrl} radius="md" size={44} />
-              <div style={{ minWidth: 0 }}>
-                <Text size="sm" fw={600} truncate>
-                  {p.title}
+      <Paper withBorder>
+        <div className={classes.facts}>
+          <Fact label="Commission">{formatBps(campaign.commissionBps)}</Fact>
+          <Fact label="Ton du message">{campaign.tone.charAt(0).toUpperCase() + campaign.tone.slice(1)}</Fact>
+          <Fact label="Échantillon">{campaign.offerFreeSample ? "Offert" : "Non"}</Fact>
+          <Fact label="Relances">{campaign.maxFollowUps ? `${campaign.maxFollowUps}, tous les ${campaign.followUpAfterDays} jours` : "Aucune"}</Fact>
+          <Fact label="Fin">{campaign.endsAt ? formatDate(campaign.endsAt) : "Sans date"}</Fact>
+        </div>
+        <Group gap="lg" px="lg" py="sm" style={{ borderTop: "1px solid var(--app-border)" }} wrap="wrap">
+          {products.map((p) => (
+            <Group key={p.id} gap="sm" wrap="nowrap">
+              <Avatar src={p.imageUrl} radius="sm" size={28} />
+              <Text size="sm">
+                {p.title}{" "}
+                <Text span c="dimmed" size="sm">
+                  ({formatBps(p.commissionBps)})
                 </Text>
-                <Text size="xs" c="dimmed">
-                  Commission {formatBps(p.commissionBps)}
-                </Text>
-              </div>
+              </Text>
             </Group>
-          </Card>
-        ))}
-      </SimpleGrid>
+          ))}
+        </Group>
+      </Paper>
 
       {editable ? (
-        <Card padding="md">
+        <Paper withBorder p="md">
           <Group justify="space-between" wrap="wrap" gap="sm">
             <div style={{ flex: "1 1 280px" }}>
-              <Group gap="xs" mb={6}>
-                <Sparkle size={16} weight="fill" color="var(--mantine-color-ink-6)" />
-                <Text fw={600} size="sm">
-                  {pendingMessages > 0 ? `L’IA rédige ${pendingMessages} message${pendingMessages > 1 ? "s" : ""}…` : "Relisez et validez les messages"}
-                </Text>
-              </Group>
-              <Progress value={collaborations.length ? (reviewed / collaborations.length) * 100 : 0} size="sm" radius="xl" />
+              <Text fw={600} size="sm" mb={6}>
+                {pendingMessages > 0 ? `L’IA rédige ${pendingMessages} message${pendingMessages > 1 ? "s" : ""}…` : "Relisez et validez les messages"}
+              </Text>
+              <Progress value={collaborations.length ? (reviewed / collaborations.length) * 100 : 0} size="sm" radius="sm" />
               <Text size="xs" c="dimmed" mt={6}>
-                {approved} validé{approved > 1 ? "s" : ""} · {reviewed} relu{reviewed > 1 ? "s" : ""} sur {collaborations.length}
+                {reviewed} relu{reviewed > 1 ? "s" : ""} sur {collaborations.length}, dont {approved} validé{approved > 1 ? "s" : ""}
               </Text>
             </div>
             <Group gap="xs">
-              <Button size="xs" variant="light" color="mint" leftSection={<Check size={14} />} onClick={() => bulk("approved", ids.length ? ids : "all")} loading={busy}>
+              <Button size="xs" variant="light" color="sapin" leftSection={<Check size={14} />} onClick={() => bulk("approved", ids.length ? ids : "all")} loading={busy}>
                 {ids.length ? `Valider la sélection (${ids.length})` : "Tout valider"}
               </Button>
               {ids.length > 0 && (
                 <>
-                  <Button size="xs" variant="light" color="coral" leftSection={<X size={14} />} onClick={() => bulk("rejected", ids)}>
+                  <Button size="xs" variant="light" color="brique" leftSection={<X size={14} />} onClick={() => bulk("rejected", ids)}>
                     Écarter
                   </Button>
                   <Button
@@ -245,23 +246,20 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
               )}
             </Group>
           </Group>
-        </Card>
+        </Paper>
       ) : (
-        <SimpleGrid cols={{ base: 2, sm: 3, md: 6 }}>
-          {(["invited", "accepted", "sample_sent", "video_posted", "generating_sales", "stopped"] as Stage[]).map((s) => (
-            <Card key={s} padding="md">
-              <Text size="xs" c="dimmed">
-                {STAGE_LABELS[s]}
-              </Text>
-              <Text fw={680} fz={22}>
-                {byStage[s] ?? 0}
-              </Text>
-            </Card>
-          ))}
-        </SimpleGrid>
+        <Paper withBorder>
+          <div className={classes.facts}>
+            {(["invited", "accepted", "sample_sent", "video_posted", "generating_sales", "stopped"] as Stage[]).map((st) => (
+              <Fact key={st} label={STAGE_LABELS[st]}>
+                <span className="sa-figure">{byStage[st] ?? 0}</span>
+              </Fact>
+            ))}
+          </div>
+        </Paper>
       )}
 
-      <Card padding={0}>
+      <Paper withBorder>
         <DataTable<Collab>
           verticalSpacing="md"
           highlightOnHover
@@ -274,7 +272,7 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
               accessor: "handle",
               title: "Créateur",
               width: 240,
-              render: (c) => <CreatorCell handle={c.handle} displayName={c.displayName} avatarUrl={c.avatarUrl} sub={`${formatCompact(c.followerCount)} abonnés · ${formatEurosCompact(c.gmv30dCents)} / 30 j`} />,
+              render: (c) => <CreatorCell handle={c.handle} displayName={c.displayName} avatarUrl={c.avatarUrl} sub={`${formatCompact(c.followerCount)} abonnés, ${formatEurosCompact(c.gmv30dCents)} sur 30 jours`} />,
             },
             { accessor: "score", title: "Score", textAlign: "center", width: 80, render: (c) => <ScoreBadge score={c.score} /> },
             {
@@ -294,12 +292,12 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
             {
               accessor: "messageStatus",
               title: "Statut",
-              width: 140,
+              width: 200,
               render: (c) =>
                 editable ? (
                   <Badge color={MESSAGE_STATUS[c.messageStatus]?.color}>{MESSAGE_STATUS[c.messageStatus]?.label}</Badge>
                 ) : (
-                  <Badge color={STAGE_COLORS[c.stage]}>{STAGE_LABELS[c.stage]}</Badge>
+                  <StageTrack stage={c.stage} size="sm" withLabel />
                 ),
             },
             {
@@ -317,12 +315,12 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
                       </ActionIcon>
                     </Tooltip>
                     <Tooltip label="Valider">
-                      <ActionIcon color="mint" onClick={() => bulk("approved", [c.id])} aria-label="Valider" disabled={c.messageStatus === "approved"}>
+                      <ActionIcon color="sapin" onClick={() => bulk("approved", [c.id])} aria-label="Valider" disabled={c.messageStatus === "approved"}>
                         <Check size={16} />
                       </ActionIcon>
                     </Tooltip>
                     <Tooltip label="Écarter">
-                      <ActionIcon color="coral" onClick={() => bulk("rejected", [c.id])} aria-label="Écarter" disabled={c.messageStatus === "rejected"}>
+                      <ActionIcon color="brique" onClick={() => bulk("rejected", [c.id])} aria-label="Écarter" disabled={c.messageStatus === "rejected"}>
                         <X size={16} />
                       </ActionIcon>
                     </Tooltip>
@@ -331,7 +329,7 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
             },
           ]}
         />
-      </Card>
+      </Paper>
 
       {campaign.brief && (
         <Alert variant="light" color="gray" title="Brief donné à l’IA">
@@ -344,6 +342,19 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
   );
 }
 
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className={classes.fact}>
+      <Text size="xs" c="dimmed">
+        {label}
+      </Text>
+      <Text size="sm" fw={600} mt={2}>
+        {children}
+      </Text>
+    </div>
+  );
+}
+
 function EditMessageModal({ collab, campaignId, onClose }: { collab: Collab | null; campaignId: string; onClose: () => void }) {
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
@@ -353,7 +364,7 @@ function EditMessageModal({ collab, campaignId, onClose }: { collab: Collab | nu
       <Stack>
         <Textarea value={text} onChange={(e) => setText(e.currentTarget.value)} autosize minRows={6} maxLength={1000} />
         <Group justify="space-between">
-          <Text size="xs" c={text.length > 480 ? "coral" : "dimmed"}>
+          <Text size="xs" c={text.length > 480 ? "brique.7" : "dimmed"}>
             {text.length} / 480 caractères conseillés
           </Text>
           <Group gap="sm">

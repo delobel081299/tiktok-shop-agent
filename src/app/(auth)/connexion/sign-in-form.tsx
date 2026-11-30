@@ -48,7 +48,7 @@ export function SignInForm({ providers, redirectTo }: { providers: ("google" | "
         <Logo />
       </Box>
       <div>
-        <Title order={1}>Bon retour</Title>
+        <Title order={1}>Connexion</Title>
         <Text c="dimmed" mt={4}>
           Connectez-vous pour piloter votre affiliation TikTok Shop.
         </Text>

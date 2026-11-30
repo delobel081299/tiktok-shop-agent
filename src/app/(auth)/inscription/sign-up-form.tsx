@@ -46,7 +46,7 @@ export function SignUpForm({ providers, redirectTo, devMailbox }: { providers: (
         <Logo />
       </Box>
         <Title order={1}>Vérifiez votre boîte mail</Title>
-        <Alert variant="light" color="ink" icon={<EnvelopeSimple size={20} />}>
+        <Alert variant="light" color="sapin" icon={<EnvelopeSimple size={20} />}>
           Nous avons envoyé un lien de confirmation à <strong>{sentTo}</strong>. Cliquez dessus pour activer votre compte.
         </Alert>
         {devMailbox && (

@@ -3,7 +3,6 @@
 import { Alert, Button, Card, Grid, Group, MultiSelect, NumberInput, SegmentedControl, Stack, Switch, Text, Textarea, TextInput, Title } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { schemaResolver, useForm } from "@mantine/form";
-import { Sparkle } from "@phosphor-icons/react";
 import dayjs from "dayjs";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -76,7 +75,7 @@ export function NewCampaignForm({ aiEnabled, defaultCommissionPercent, products,
     () =>
       [...creators]
         .sort((a, b) => (scoreOf.get(b.id) ?? -1) - (scoreOf.get(a.id) ?? -1))
-        .map((c) => ({ value: c.id, label: `@${c.handle} · ${scoreOf.has(c.id) ? `score ${scoreOf.get(c.id)}` : "non scoré"} · ${formatCompact(c.followerCount)} abonnés` })),
+        .map((c) => ({ value: c.id, label: `@${c.handle}, ${scoreOf.has(c.id) ? `score ${scoreOf.get(c.id)}` : "non noté"}, ${formatCompact(c.followerCount)} abonnés` })),
     [creators, scoreOf],
   );
 
@@ -91,7 +90,7 @@ export function NewCampaignForm({ aiEnabled, defaultCommissionPercent, products,
 
   if (products.length === 0) {
     return (
-      <Alert color="ink" variant="light" title="Aucun produit">
+      <Alert color="sapin" variant="light" title="Aucun produit">
         Connectez votre boutique et synchronisez le catalogue avant de créer une campagne.{" "}
         <Button component={Link} href="/boutique" size="xs" ml="sm">
           Aller à la boutique
@@ -120,7 +119,7 @@ export function NewCampaignForm({ aiEnabled, defaultCommissionPercent, products,
         <Grid.Col span={{ base: 12, md: 7 }}>
           <Stack gap="lg">
             <Card>
-              <Title order={3} mb="md">
+              <Title order={2} size="h3" mb="md">
                 L’offre
               </Title>
               <Stack gap="md">
@@ -134,7 +133,7 @@ export function NewCampaignForm({ aiEnabled, defaultCommissionPercent, products,
               </Stack>
             </Card>
             <Card>
-              <Title order={3} mb="md">
+              <Title order={2} size="h3" mb="md">
                 Le message
               </Title>
               <Stack gap="md">
@@ -167,7 +166,7 @@ export function NewCampaignForm({ aiEnabled, defaultCommissionPercent, products,
         <Grid.Col span={{ base: 12, md: 5 }}>
           <Stack gap="lg">
             <Card>
-              <Title order={3} mb={4}>
+              <Title order={2} size="h3" mb={4}>
                 Les créateurs
               </Title>
               <Text size="sm" c="dimmed" mb="md">
@@ -202,7 +201,7 @@ export function NewCampaignForm({ aiEnabled, defaultCommissionPercent, products,
               </Stack>
             </Card>
             <Card>
-              <Title order={3} mb="md">
+              <Title order={2} size="h3" mb="md">
                 Relances automatiques
               </Title>
               <Group grow>
@@ -213,7 +212,7 @@ export function NewCampaignForm({ aiEnabled, defaultCommissionPercent, products,
                 Sans réponse après la dernière relance, l’invitation passe en « Sans réponse ». Les créateurs qui ont reçu l’échantillon sont relancés pour la vidéo à J+7 et J+14.
               </Text>
             </Card>
-            <Button type="submit" size="md" loading={submitting} leftSection={<Sparkle size={18} weight="fill" />}>
+            <Button type="submit" size="md" loading={submitting}>
               {aiEnabled ? "Générer les messages avec l’IA" : "Générer les messages"}
             </Button>
           </Stack>

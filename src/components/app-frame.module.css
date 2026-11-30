@@ -1,11 +1,13 @@
 .navbar {
-  background: var(--app-surface);
-  border-right: 1px solid var(--app-border);
+  background: var(--app-rail);
+  border-right: 0;
+  color: var(--app-rail-text);
 }
 
 .header {
-  background: var(--app-surface);
-  border-bottom: 1px solid var(--app-border);
+  background: var(--app-rail);
+  border-bottom: 0;
+  color: var(--app-rail-text);
 }
 
 .main {
@@ -14,58 +16,81 @@
 
 .link {
   border-radius: var(--mantine-radius-md);
-  font-weight: 520;
-  color: var(--mantine-color-text);
+  color: var(--app-rail-text);
+  font-weight: 500;
+  padding: 7px 10px;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.link:hover {
+  background: color-mix(in srgb, var(--app-rail-active) 60%, transparent);
+}
+
+.link[data-active],
+.link[data-active]:hover {
+  background: var(--app-rail-active);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.linkIcon {
+  color: var(--app-rail-muted);
+}
+
+.link[data-active] .linkIcon {
+  color: var(--mantine-color-sapin-3);
+}
+
+.rule {
+  height: 1px;
+  background: var(--app-rail-border);
+  margin: 14px 4px;
+}
+
+.railButton {
+  width: 100%;
   padding: 8px 10px;
+  border-radius: var(--mantine-radius-md);
+  color: var(--app-rail-text);
+  transition: background-color 120ms ease-out;
 }
 
-.link[data-active] {
-  background: var(--app-nav-active);
-  color: var(--mantine-color-ink-7);
-  font-weight: 600;
+.railButton:hover {
+  background: var(--app-rail-active);
 }
 
-:global([data-mantine-color-scheme="dark"]) .link[data-active] {
-  color: var(--mantine-color-ink-2);
+.search {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--mantine-radius-md);
+  border: 1px solid var(--app-rail-border);
+  color: var(--app-rail-muted);
+  font-size: var(--mantine-font-size-sm);
+  transition: border-color 120ms ease-out;
 }
 
-.section {
+.search:hover {
+  border-color: var(--app-rail-muted);
+}
+
+.kbd {
   font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--app-text-muted);
-  padding: 0 10px;
-  margin: 18px 0 6px;
+  color: var(--app-rail-muted);
+  border: 1px solid var(--app-rail-border);
+  border-radius: 4px;
+  padding: 0 5px;
+  line-height: 18px;
 }
 
-.orgButton {
-  width: 100%;
-  padding: 10px;
-  border-radius: var(--mantine-radius-md);
-  border: 1px solid var(--app-border);
-  background: var(--app-surface-muted);
-  transition: border-color 120ms ease;
-}
-
-.orgButton:hover {
-  border-color: var(--mantine-color-ink-3);
-}
-
-.userButton {
-  width: 100%;
-  padding: 8px;
-  border-radius: var(--mantine-radius-md);
-}
-
-.userButton:hover {
-  background: var(--app-surface-muted);
+.meta {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--app-rail-muted);
 }
 
 .content {
-  max-width: 1320px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 28px 32px 64px;
+  padding: 32px 32px 64px;
 }
 
 @media (max-width: $mantine-breakpoint-sm) {

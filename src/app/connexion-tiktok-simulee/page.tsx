@@ -18,7 +18,7 @@ export default async function SimulatedTikTokConsent({ searchParams }: { searchP
     <CenteredShell width={520}>
       <Stack gap="lg">
         <div>
-          <Badge color="coral" mb="xs">
+          <Badge color="brique" mb="xs">
             Simulation TikTok Shop
           </Badge>
           <Title order={2}>Autoriser ShopAgent</Title>
@@ -26,7 +26,7 @@ export default async function SimulatedTikTokConsent({ searchParams }: { searchP
             ShopAgent demande l’accès à votre boutique : produits, affiliation (créateurs, collaborations, commandes affiliées) et messagerie créateurs.
           </Text>
         </div>
-        <Alert variant="light" color="ink">
+        <Alert variant="light" color="sapin">
           Écran de démonstration : choisissez une boutique fictive. Avec le vrai client, cette étape se passe sur TikTok Shop Partner Center.
         </Alert>
         <Stack gap="sm">
@@ -36,7 +36,7 @@ export default async function SimulatedTikTokConsent({ searchParams }: { searchP
                 <div>
                   <Text fw={600}>{s.name}</Text>
                   <Text size="sm" c="dimmed">
-                    {s.tagline} · {s.products.length} produits
+                    {s.tagline}, {s.products.length} produits
                   </Text>
                 </div>
                 <Button component="a" href={`/api/tiktok/callback?code=mock.${s.key}.${nonce}&state=${encodeURIComponent(state ?? "")}`}>

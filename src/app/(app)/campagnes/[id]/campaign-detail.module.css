@@ -1,0 +1,10 @@
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.fact {
+  padding: 12px 20px;
+  border-left: 1px solid var(--app-border);
+  margin-left: -1px;
+}

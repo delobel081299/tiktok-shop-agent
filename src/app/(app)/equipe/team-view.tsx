@@ -39,7 +39,7 @@ export function TeamView({ me, myRole, canInvite, members, invitations }: Props)
     <Stack gap="lg">
       {canInvite && (
         <Card>
-          <Title order={3} mb="md">
+          <Title order={2} size="h3" mb="md">
             Inviter quelqu’un
           </Title>
           <form
@@ -83,7 +83,7 @@ export function TeamView({ me, myRole, canInvite, members, invitations }: Props)
               title: "Personne",
               render: (m) => (
                 <Group gap="sm" wrap="nowrap">
-                  <Avatar src={m.image} radius="xl" size={34} color="ink">
+                  <Avatar src={m.image} radius="xl" size={34} color="sapin">
                     {m.name.slice(0, 1)}
                   </Avatar>
                   <div>
@@ -116,7 +116,7 @@ export function TeamView({ me, myRole, canInvite, members, invitations }: Props)
                     }}
                   />
                 ) : (
-                  <Badge color={m.role === "owner" ? "ink" : "gray"}>{roleLabel(m.role)}</Badge>
+                  <Badge color={m.role === "owner" ? "sapin" : "gray"}>{roleLabel(m.role)}</Badge>
                 ),
             },
             { accessor: "createdAt", title: "Depuis", render: (m) => formatDate(m.createdAt) },
@@ -128,14 +128,14 @@ export function TeamView({ me, myRole, canInvite, members, invitations }: Props)
                 canManage && m.userId !== me && m.role !== "owner" ? (
                   <Tooltip label="Retirer de l’équipe">
                     <ActionIcon
-                      color="coral"
+                      color="brique"
                       aria-label="Retirer"
                       onClick={() =>
                         modals.openConfirmModal({
                           title: `Retirer ${m.name} ?`,
                           children: <Text size="sm">Cette personne perdra immédiatement l’accès à la marque.</Text>,
                           labels: { confirm: "Retirer", cancel: "Annuler" },
-                          confirmProps: { color: "coral" },
+                          confirmProps: { color: "brique" },
                           onConfirm: async () => {
                             if (done(await removeMemberAction(m.id), "Membre retiré")) router.refresh();
                           },

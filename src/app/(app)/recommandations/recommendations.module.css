@@ -1,0 +1,25 @@
+.head {
+  border-bottom: 1px solid var(--app-border);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .actions {
+    grid-column: 2;
+  }
+}

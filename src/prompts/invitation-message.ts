@@ -64,6 +64,6 @@ export function fallback(i: Input): string {
   const theme = i.creator.keywords.slice(0, 2).join(" et ") || i.creator.categories[0]?.toLowerCase() || "ton contenu";
   const sample = i.campaign.freeSample ? (tu ? " On t’envoie l’échantillon gratuitement." : " Nous vous offrons l’échantillon.") : "";
   return tu
-    ? `Hello ${first} ! On adore tes vidéos autour de ${theme}. Chez ${i.brand.name}, on pense que « ${product} » plairait beaucoup à ta communauté. On te propose une collaboration avec ${i.campaign.commissionPercent} % de commission sur chaque vente.${sample} Partant(e) ? — ${i.brand.name}`
-    : `Bonjour ${first}, nous suivons vos contenus autour de ${theme} avec beaucoup d’intérêt. Chez ${i.brand.name}, nous pensons que « ${product} » correspond parfaitement à votre communauté. Nous vous proposons une collaboration rémunérée à ${i.campaign.commissionPercent} % de commission par vente.${sample} Au plaisir d’échanger ! — ${i.brand.name}`;
+    ? `Hello ${first} ! On adore tes vidéos autour de ${theme}. Chez ${i.brand.name}, on pense que « ${product} » plairait beaucoup à ta communauté. On te propose une collaboration avec ${i.campaign.commissionPercent} % de commission sur chaque vente.${sample} Partant(e) ? L’équipe ${i.brand.name}`
+    : `Bonjour ${first}, nous suivons vos contenus autour de ${theme} avec beaucoup d’intérêt. Chez ${i.brand.name}, nous pensons que « ${product} » correspond parfaitement à votre communauté. Nous vous proposons une collaboration rémunérée à ${i.campaign.commissionPercent} % de commission par vente.${sample} Au plaisir d’échanger ! L’équipe ${i.brand.name}`;
 }

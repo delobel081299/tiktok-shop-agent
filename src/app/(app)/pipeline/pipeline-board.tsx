@@ -8,7 +8,7 @@ import {
   Avatar,
   Badge,
   Button,
-  Card,
+  Paper,
   CopyButton,
   Drawer,
   Group,
@@ -37,11 +37,12 @@ import {
   VideoCamera,
 } from "@phosphor-icons/react";
 import { DataTable } from "mantine-datatable";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { formatBps, formatCompact, formatDateTime, formatEuros, formatRelative } from "@/components/format";
 import { done, notifySuccess, unwrap } from "@/components/notify";
-import { STAGE_COLORS } from "@/components/status";
+import { StageTrack } from "@/components/stage-track";
 import { canTransition, PIPELINE_COLUMNS, STAGE_LABELS, type Stage } from "@/server/domain/pipeline";
 import {
   advanceSimulationAction,
@@ -100,7 +101,7 @@ const COLUMN_HINT: Record<string, string> = {
 function cardDetail(i: Item): string {
   switch (i.stage) {
     case "invited":
-      return i.followUpCount ? `Relancé ${i.followUpCount}× · invité ${formatRelative(i.invitedAt)}` : `Invité ${formatRelative(i.invitedAt)}`;
+      return i.followUpCount ? `Invité ${formatRelative(i.invitedAt)}, relancé ${i.followUpCount} fois` : `Invité ${formatRelative(i.invitedAt)}`;
     case "accepted":
       return `Accepté ${formatRelative(i.respondedAt)}`;
     case "sample_sent":
@@ -108,7 +109,7 @@ function cardDetail(i: Item): string {
     case "video_posted":
       return `Vidéo ${formatRelative(i.videoPostedAt)}`;
     case "generating_sales":
-      return `${i.ordersCount} commande${i.ordersCount > 1 ? "s" : ""} · ${formatEuros(i.gmvCents)}`;
+      return `${formatEuros(i.gmvCents)} en ${i.ordersCount} commande${i.ordersCount > 1 ? "s" : ""}`;
     default:
       return "";
   }
@@ -150,7 +151,7 @@ export function PipelineBoard({ campaignId, isMock, lastSyncedAt, campaigns, tas
           {isMock && (
             <Menu position="bottom-end">
               <Menu.Target>
-                <Button variant="light" color="coral" leftSection={<FastForward size={16} />} loading={simulating}>
+                <Button variant="default" leftSection={<FastForward size={16} />} loading={simulating}>
                   Simuler le temps
                 </Button>
               </Menu.Target>
@@ -194,40 +195,44 @@ export function PipelineBoard({ campaignId, isMock, lastSyncedAt, campaigns, tas
       </Group>
 
       {tasks.length > 0 && (
-        <Alert color="yellow" variant="light" icon={<BellRinging size={20} />} title={`${tasks.length} action${tasks.length > 1 ? "s" : ""} pour vous`}>
+        <Paper withBorder p="md" bg="var(--mantine-color-ambre-light)" style={{ borderColor: "var(--mantine-color-ambre-2)" }}>
+          <Text size="sm" fw={600} mb={6}>
+            {tasks.length} action{tasks.length > 1 ? "s" : ""} pour vous
+          </Text>
           <Stack gap={4}>
             {tasks.slice(0, 5).map((t) => (
               <Text key={t.id} size="sm">
-                <strong>@{t.handle}</strong> — {t.type === "brand_reminder" ? t.message : "Relance à envoyer manuellement (messagerie indisponible)"}{" "}
+                <strong>@{t.handle}</strong> : {t.type === "brand_reminder" ? "expédier l’échantillon." : "envoyer la relance à la main (messagerie indisponible)."}{" "}
                 <Text span c="dimmed" size="xs">
                   {formatRelative(t.createdAt)}
                 </Text>
               </Text>
             ))}
           </Stack>
-        </Alert>
+        </Paper>
       )}
 
       {items.length === 0 ? (
-        <Card padding="xl">
-          <Text c="dimmed" ta="center">
-            Aucun créateur dans le pipeline. Envoyez une campagne pour commencer.
+        <Paper withBorder p="xl">
+          <Text fw={600}>Aucun créateur dans le pipeline</Text>
+          <Text size="sm" c="dimmed" mt={4}>
+            Les créateurs apparaissent ici dès qu’une campagne est envoyée.
           </Text>
-        </Card>
+          <Button component={Link} href="/campagnes" mt="md">
+            Voir les campagnes
+          </Button>
+        </Paper>
       ) : (
         <div className={classes.board}>
           {PIPELINE_COLUMNS.map((stage) => (
             <div key={stage} className={classes.column}>
               <Group justify="space-between" className={classes.columnHeader} wrap="nowrap">
-                <Group gap={8} wrap="nowrap">
-                  <span className={classes.dot} style={{ background: `var(--mantine-color-${STAGE_COLORS[stage]}-5)` }} />
-                  <Text fw={620} size="sm">
-                    {STAGE_LABELS[stage]}
-                  </Text>
-                </Group>
-                <Badge color="gray" variant="light" size="sm">
+                <Text fw={650} size="sm">
+                  {STAGE_LABELS[stage]}
+                </Text>
+                <Text size="sm" c="dimmed" className="sa-figure">
                   {columns[stage]!.length}
-                </Badge>
+                </Text>
               </Group>
               <Text size="xs" c="dimmed" px={6} mt={-6}>
                 {COLUMN_HINT[stage]}
@@ -246,20 +251,18 @@ export function PipelineBoard({ campaignId, isMock, lastSyncedAt, campaigns, tas
                     </div>
                     <CardMenu item={i} />
                   </Group>
-                  <Group gap={6} mt={8}>
-                    <Badge size="xs" color="gray" variant="light">
-                      {formatBps(i.commissionBps)}
-                    </Badge>
-                    {!campaignId && (
-                      <Text size="xs" c="dimmed" truncate maw={150}>
-                        {i.campaignName}
+                  <Group gap={8} mt={10} justify="space-between" wrap="nowrap">
+                    <StageTrack stage={i.stage} size="sm" />
+                    <Group gap={6} wrap="nowrap">
+                      {i.nextFollowUpAt && (
+                        <Tooltip label={`Prochaine relance automatique : ${formatDateTime(i.nextFollowUpAt)}`}>
+                          <BellRinging size={14} color="var(--app-text-muted)" aria-label="Relance programmée" />
+                        </Tooltip>
+                      )}
+                      <Text size="xs" c="dimmed" className="sa-figure">
+                        {formatBps(i.commissionBps)}
                       </Text>
-                    )}
-                    {i.nextFollowUpAt && (
-                      <Tooltip label={`Prochaine relance automatique ${formatDateTime(i.nextFollowUpAt)}`}>
-                        <BellRinging size={13} color="var(--app-text-muted)" />
-                      </Tooltip>
-                    )}
+                    </Group>
                   </Group>
                 </div>
               ))}
@@ -269,7 +272,7 @@ export function PipelineBoard({ campaignId, isMock, lastSyncedAt, campaigns, tas
       )}
 
       {closed.length > 0 && (
-        <Accordion variant="contained" radius="lg">
+        <Accordion variant="separated" radius="lg">
           <Accordion.Item value="closed">
             <Accordion.Control>
               <Text size="sm" fw={560}>
@@ -282,9 +285,9 @@ export function PipelineBoard({ campaignId, isMock, lastSyncedAt, campaigns, tas
                 onRowClick={({ record }) => setOpen(record)}
                 columns={[
                   { accessor: "handle", title: "Créateur", render: (i) => `@${i.handle}` },
-                  { accessor: "stage", title: "Statut", render: (i) => <Badge color={STAGE_COLORS[i.stage]}>{STAGE_LABELS[i.stage]}</Badge> },
+                  { accessor: "stage", title: "Statut", render: (i) => <StageTrack stage={i.stage} size="sm" withLabel /> },
                   { accessor: "campaignName", title: "Campagne" },
-                  { accessor: "gmvCents", title: "Ventes", textAlign: "right", render: (i) => (i.gmvCents ? formatEuros(i.gmvCents) : "—") },
+                  { accessor: "gmvCents", title: "Ventes", textAlign: "right", render: (i) => (i.gmvCents ? formatEuros(i.gmvCents) : "–") },
                 ]}
               />
             </Accordion.Panel>
@@ -333,7 +336,7 @@ function CardMenu({ item }: { item: Item }) {
           </Menu.Item>
         )}
         <Menu.Divider />
-        <Menu.Item color="coral" leftSection={<Prohibit size={14} />} onClick={() => move("stopped", "Collaboration arrêtée")}>
+        <Menu.Item color="brique" leftSection={<Prohibit size={14} />} onClick={() => move("stopped", "Collaboration arrêtée")}>
           Arrêter la collaboration
         </Menu.Item>
       </Menu.Dropdown>
@@ -357,7 +360,7 @@ function CollaborationDrawer({ item, onClose }: { item: Item | null; onClose: ()
   }, [item]);
 
   const label = (e: EventRow) => {
-    if (e.type === "stage_change") return `${e.fromStage ? STAGE_LABELS[e.fromStage] : "—"} → ${e.toStage ? STAGE_LABELS[e.toStage] : "—"}`;
+    if (e.type === "stage_change") return `${e.fromStage ? STAGE_LABELS[e.fromStage] : "–"} → ${e.toStage ? STAGE_LABELS[e.toStage] : "–"}`;
     if (e.type === "follow_up") return e.payload?.delivered ? `Relance n°${String(e.payload?.attempt ?? "")} envoyée` : "Relance à envoyer manuellement";
     if (e.type === "brand_reminder") return "Rappel : expédier l’échantillon";
     if (e.type === "commission_change") return `Commission ${formatBps(Number(e.payload?.from))} → ${formatBps(Number(e.payload?.to))}`;
@@ -373,32 +376,28 @@ function CollaborationDrawer({ item, onClose }: { item: Item | null; onClose: ()
             <div>
               <Text fw={600}>{item.displayName}</Text>
               <Text size="sm" c="dimmed">
-                {formatCompact(item.followerCount)} abonnés · {item.campaignName}
+                {formatCompact(item.followerCount)} abonnés, campagne « {item.campaignName} »
               </Text>
-              <Badge mt={6} color={STAGE_COLORS[item.stage]}>
-                {STAGE_LABELS[item.stage]}
-              </Badge>
+              <div style={{ marginTop: 8 }}>
+                <StageTrack stage={item.stage} withLabel />
+              </div>
             </div>
           </Group>
-          <SimpleGrid cols={3} spacing="xs">
-            <Card padding="sm">
-              <Text size="xs" c="dimmed">
-                Ventes
-              </Text>
-              <Text fw={680}>{formatEuros(item.gmvCents)}</Text>
-            </Card>
-            <Card padding="sm">
-              <Text size="xs" c="dimmed">
-                Commandes
-              </Text>
-              <Text fw={680}>{item.ordersCount}</Text>
-            </Card>
-            <Card padding="sm">
-              <Text size="xs" c="dimmed">
-                Commissions
-              </Text>
-              <Text fw={680}>{formatEuros(item.commissionCents)}</Text>
-            </Card>
+          <SimpleGrid cols={3} spacing={0} style={{ borderTop: "1px solid var(--app-border)", borderBottom: "1px solid var(--app-border)" }} py="sm">
+            {[
+              ["Ventes", formatEuros(item.gmvCents)],
+              ["Commandes", String(item.ordersCount)],
+              ["Commissions", formatEuros(item.commissionCents)],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <Text size="xs" c="dimmed">
+                  {label}
+                </Text>
+                <Text fw={600} className="sa-figure">
+                  {value}
+                </Text>
+              </div>
+            ))}
           </SimpleGrid>
 
           {item.videoUrl && (
@@ -424,7 +423,7 @@ function CollaborationDrawer({ item, onClose }: { item: Item | null; onClose: ()
           )}
 
           {!["declined", "expired", "stopped", "draft"].includes(item.stage) && (
-            <Card padding="md">
+            <div>
               <Text size="sm" fw={600} mb="xs">
                 Commission du créateur
               </Text>
@@ -443,11 +442,11 @@ function CollaborationDrawer({ item, onClose }: { item: Item | null; onClose: ()
                   Appliquer
                 </Button>
               </Group>
-            </Card>
+            </div>
           )}
 
           <div>
-            <Title order={4} mb="sm">
+            <Title order={3} size="h4" mb="sm">
               Historique
             </Title>
             {events === null ? (
