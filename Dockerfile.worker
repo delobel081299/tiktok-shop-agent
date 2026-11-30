@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1.7
+# Standalone scheduler (sync, follow-ups, Monday report, GDPR purge, AI batch polling) for deployments
+# WITHOUT Trigger.dev. With Trigger.dev, deploy the tasks with `pnpm trigger:deploy` instead.
+#   docker build -f Dockerfile.worker -t shopagent-worker .
+# On Railway: service variable RAILWAY_DOCKERFILE_PATH=Dockerfile.worker
+
+FROM node:22-alpine AS base
+RUN corepack enable
+WORKDIR /app
+
+FROM base AS build
+COPY package.json pnpm-lock.yaml ./
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm build:worker
+
+FROM base AS prod-deps
+COPY package.json pnpm-lock.yaml ./
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile --prod
+
+FROM node:22-alpine AS worker
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/drizzle ./drizzle
+COPY package.json ./
+USER node
+CMD ["node", "dist/worker.mjs"]

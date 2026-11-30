@@ -20,23 +20,25 @@ services:
 
   worker:
     profiles: ["app"]
-    build: { context: ., target: worker }
+    build: { context: ., dockerfile: Dockerfile.worker }
     env_file: .env
     environment:
       DATABASE_URL: postgres://shopagent:shopagent@postgres:5432/shopagent
     depends_on:
-      postgres: { condition: service_healthy }
+      web: { condition: service_healthy }
 
   web:
     profiles: ["app"]
-    build: { context: ., target: web }
+    build: { context: . }
+    # Migrations first (on Railway this is the pre-deploy command), then the server.
+    command: ["sh", "-c", "node migrate.mjs && node server.js"]
     env_file: .env
     environment:
       DATABASE_URL: postgres://shopagent:shopagent@postgres:5432/shopagent
     ports:
       - "3000:3000"
     depends_on:
-      worker: { condition: service_started }
+      postgres: { condition: service_healthy }
 
 volumes:
   pgdata:

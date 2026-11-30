@@ -129,41 +129,28 @@ Minimum en production : `DATABASE_URL`, `APP_URL`, `BETTER_AUTH_URL`, `BETTER_AU
 
 ## Déploiement
 
-Deux images depuis un seul `Dockerfile` :
+Hébergement retenu : **Railway** (région UE). Guide pas à pas : [docs/deploiement-railway.md](./docs/deploiement-railway.md).
+
+Deux images :
 
 ```bash
-docker build --target web -t shopagent-web .
+docker build -t shopagent-web .
 ```
 
 ```bash
-docker build --target worker -t shopagent-worker .
+docker build -f Dockerfile.worker -t shopagent-worker .
 ```
 
-- **web** : Next.js standalone, port 3000, `GET /api/health` pour les sondes.
-- **worker** : applique les migrations (`node dist/migrate.mjs`) puis lance les tâches planifiées. Inutile si
-  Trigger.dev est utilisé (sauf pour les migrations : lancez alors `node dist/migrate.mjs` en « release
-  command »).
-- Les variables `NEXT_PUBLIC_*` sont figées au build : passez-les en `--build-arg`.
+- **web** (`Dockerfile`) : Next.js standalone, port 3000, `GET /api/health`. Contient `migrate.mjs`, à lancer
+  avant chaque mise en ligne (pre-deploy command Railway : `node migrate.mjs`).
+- **worker** (`Dockerfile.worker`) : tâches planifiées sans Trigger.dev.
+- Les variables `NEXT_PUBLIC_*` sont figées au build.
 
 Tout en conteneurs, en local :
 
 ```bash
 docker compose --profile app up --build
 ```
-
-### Railway
-
-1. Service PostgreSQL (région UE).
-2. Service **web** : Dockerfile, target `web`, variables d'environnement, domaine.
-3. Service **worker** : même dépôt, target `worker` (ou Trigger.dev, voir plus bas).
-4. `APP_URL` et `BETTER_AUTH_URL` = URL publique du web.
-
-### Clever Cloud
-
-1. Add-on PostgreSQL (région Paris).
-2. Clever Cloud construit le `Dockerfile` situé à la racine du dépôt. Pour séparer web et worker, le plus simple
-   est de construire les deux images en CI (cibles `web` et `worker`) puis de les déployer, ou de créer deux
-   fichiers à cible unique. Point à valider au moment du choix de l'hébergeur.
 
 ### Trigger.dev (recommandé en production)
 

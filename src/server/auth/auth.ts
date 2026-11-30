@@ -46,7 +46,11 @@ const appUrl = () => env().BETTER_AUTH_URL ?? env().APP_URL;
 export const auth = betterAuth({
   appName: "ShopAgent",
   baseURL: appUrl(),
-  secret: env().BETTER_AUTH_SECRET ?? (env().NODE_ENV === "production" ? undefined : "dev-only-insecure-secret-change-me-please"),
+  // Real secret required at runtime in production. During `next build` (no env on Railway/Docker builds)
+  // and in development a placeholder is used; it never signs anything in production.
+  secret:
+    env().BETTER_AUTH_SECRET ??
+    (env().NODE_ENV !== "production" || process.env.NEXT_PHASE === "phase-production-build" ? "dev-only-insecure-secret-change-me-please" : undefined),
   trustedOrigins: [appUrl(), "https://appleid.apple.com"],
   database: drizzleAdapter(db, { provider: "pg", schema }),
   advanced: { database: { generateId: () => crypto.randomUUID() } },

@@ -139,15 +139,60 @@ Relances automatiques : invité sans réponse (J+3, J+6 puis expiration), accept
 - Export complet des données d'une marque (JSON) et suppression définitive (cascade + révocation).
 - Jetons TikTok chiffrés au repos. Aucun secret dans le dépôt.
 
-## 7. Découpage en étapes
+## 7. Feuille de route
 
-1. ✅ Socle : config Next/TS/Mantine, Drizzle, Vitest, `.env.example`.
-2. ✅ Schéma DB + Better Auth (e-mail, Google/Microsoft/Apple, 2FA, passkeys, organisations, rate limit).
-3. ✅ Domaine pur + tests (scoring, pipeline, recommandations, token bucket).
-4. ✅ `TikTokShopClient` : mock complet + squelette Partner API.
-5. ✅ Couche IA + prompts (mode heuristique sans clé).
-6. ✅ Services org-scopés, dispatch des tâches, tâches Trigger.dev, worker autonome.
-7. ✅ UI : auth, onboarding, équipe, boutique, créateurs, campagnes, pipeline, tableau de bord, recos.
-8. ✅ Seed, README, Dockerfile (web + worker), docker-compose.
-9. ⏭️ Après accès API : brancher le client Partner, webhooks TikTok, tests de contrat.
-10. ⏭️ Stripe (emplacement prévu : `organization_settings`, `src/server/billing/`).
+Le chemin critique est l'**accès aux API TikTok** (compte Partner Center, app UE, droits Affiliate) :
+la demande se lance tout de suite, en parallèle du code (`docs/acces-tiktok.md`). Tout le reste avance
+avec le client simulé.
+
+### Phase 0 — Socle (terminé)
+
+- [x] Socle : Next.js 16, TypeScript, Mantine 9, Drizzle, Vitest, `.env.example`
+- [x] Schéma DB + Better Auth (e-mail, Google/Microsoft/Apple, 2FA, passkeys, organisations, rate limit)
+- [x] Domaine pur testé (scoring, pipeline, relances, recommandations, token bucket)
+- [x] `TikTokShopClient` : mock complet + squelette Partner API (`TODO(api-access)`)
+- [x] Couche IA + prompts (repli heuristique sans clé)
+- [x] Services scopés par organisation + test d'isolation, Trigger.dev, worker autonome
+- [x] UI complète en français, refonte du design (`DESIGN.md`, skills dans `.claude/skills/`)
+- [x] Seed de démo, Dockerfile web + worker, docker-compose, README
+
+### Phase 1 — Bêta fermée en ligne (en cours)
+
+Côté MakeYourApp, en parallèle :
+- [ ] Demande d'accès TikTok Shop Partner Center (compte ISV, app UE/FR, package Affiliate)
+- [ ] Comptes : Railway, Anthropic, Resend (domaine vérifié), Google OAuth, Sentry (UE), PostHog (EU), Trigger.dev
+
+Code :
+- [x] Images prêtes pour Railway (`Dockerfile` web + `migrate.mjs` autonome, `Dockerfile.worker`), guide `docs/deploiement-railway.md`
+- [ ] Déploiement Railway : services `web` + `worker` + PostgreSQL (région UE), migrations en pre-deploy
+- [ ] Environnements staging et production, domaines, variables
+- [x] CI GitHub Actions : typecheck, tests (Postgres), build, bundle worker, images Docker
+- [ ] Parcours E2E Playwright dans la CI
+- [ ] IA réelle : petit jeu d'évaluation (scores + messages relus par l'équipe), coût par marque et par mois
+- [ ] Trigger.dev en production (tâches planifiées), alertes Sentry, événements PostHog clés
+- [ ] Pages légales : CGU, confidentialité, DPA (sous-traitance RGPD), mentions légales, bandeau cookies
+- [ ] Sauvegardes Postgres et procédure de restauration testée
+
+### Phase 2 — Vrai client TikTok (dès l'accès obtenu)
+
+- [ ] Sandbox : tests de contrat sur réponses réelles, correction des mappers
+- [ ] Correspondance catégories TikTok ↔ catégories ShopAgent
+- [ ] Webhooks (commandes, désautorisation, messages, échantillons) + déduplication
+- [ ] Limites de débit réelles dans le token bucket, codes d'erreur à reprendre
+- [ ] Repli si la messagerie créateurs n'est pas ouverte en France (relances → tâches marque)
+- [ ] Bascule `TIKTOK_CLIENT=partner` en staging, puis production avec 2–3 marques pilotes
+
+### Phase 3 — Premiers clients payants
+
+- [ ] Stripe : offres 99 € / 149 €, essai 14 jours, portail client, blocage après l'essai (`src/server/billing/`)
+- [ ] Notifications e-mail : créateur qui accepte, première vente, actions en attente
+- [ ] Suivi des échantillons de bout en bout (demande, expédition, réception)
+- [ ] Notes et tags sur les créateurs, modèles de messages réutilisables, import/export CSV
+- [ ] Row Level Security Postgres en seconde barrière d'isolation
+- [ ] Passe finale de design sur les écrans stabilisés
+
+### Phase 4 — Différenciation
+
+- [ ] Pilote automatique avec garde-fous (relances et hausses de commission sous plafond fixé par la marque)
+- [ ] Benchmarks par catégorie, prévision des ventes
+- [ ] Ouverture à d'autres marchés UE (Allemagne, Italie, Espagne)
