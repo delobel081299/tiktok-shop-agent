@@ -164,11 +164,11 @@ Côté MakeYourApp, en parallèle :
 
 Code :
 - [x] Images prêtes pour Railway (`Dockerfile` web + `migrate.mjs` autonome, `Dockerfile.worker`), guide `docs/deploiement-railway.md`
-- [ ] Déploiement Railway : services `web` + `worker` + PostgreSQL (région UE), migrations en pre-deploy
-- [ ] Environnements staging et production, domaines, variables
+- [x] Déploiement Railway : services `web` + `worker` + PostgreSQL (région UE), migrations en pre-deploy
+- [ ] Environnements staging et production, domaines, variables (fait sur domaines `*.up.railway.app` ; reste : app GitHub Railway, domaine personnalisé, Resend, clé Anthropic)
 - [x] CI GitHub Actions : typecheck, tests (Postgres), build, bundle worker, images Docker
 - [ ] Parcours E2E Playwright dans la CI
-- [ ] IA réelle : petit jeu d'évaluation (scores + messages relus par l'équipe), coût par marque et par mois
+- [ ] IA réelle (`pnpm ai:smoke` vérifie que notation, invitation et relance passent par l'IA) : petit jeu d'évaluation (scores + messages relus par l'équipe), coût par marque et par mois
 - [ ] Trigger.dev en production (tâches planifiées), alertes Sentry, événements PostHog clés
 - [ ] Pages légales : CGU, confidentialité, DPA (sous-traitance RGPD), mentions légales, bandeau cookies
 - [ ] Sauvegardes Postgres et procédure de restauration testée

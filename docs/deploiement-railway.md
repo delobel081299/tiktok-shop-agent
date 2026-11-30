@@ -17,6 +17,9 @@ dans chacun trois services :
 
 1. Sur railway.com : **New Project → Deploy from GitHub repo** → choisir `tiktok-shop-agent`.
    Railway crée un premier service à partir du `Dockerfile` : renommez-le **web**.
+   **L'app GitHub de Railway doit avoir accès au dépôt** (github.com/apps/railway-app). Sans elle, Railway
+   déploie la branche par défaut du dépôt, sans déploiement automatique à chaque push, et refuse de
+   choisir une autre branche (« no one in the project has access to it »).
 2. Dans le projet : **New → Database → PostgreSQL**.
 3. Région : dans **Settings → Regions** de chaque service (web, worker, Postgres), choisir
    **EU West (Amsterdam)** (`europe-west4-drams3a`).
@@ -61,6 +64,7 @@ Dans **web → Settings** :
 | **Healthcheck path** | `/api/health` (vérifie aussi la connexion à la base) |
 | Restart policy | On failure |
 | Branche déployée | `main` en production (la branche de travail actuelle en staging) |
+| Variable `PORT` | `3000`. Sinon Railway injecte `PORT=8080` : l'app écoute sur 8080, le domaine vise 3000 et renvoie 502 |
 
 ## 4. Domaine
 
@@ -85,7 +89,9 @@ Si vous utilisez Trigger.dev (`TRIGGER_SECRET_KEY` + `pnpm trigger:deploy`), sup
 ## 6. Environnement staging
 
 1. **Environments → New Environment → Duplicate `production`** : `staging`. Railway duplique les services
-   et crée une base séparée.
+   et crée une base séparée. **Vérifiez que le Postgres de staging a son volume** (monté sur
+   `/var/lib/postgresql/data`, région Amsterdam) : la duplication ne le crée pas toujours, et le
+   déploiement échoue alors avec « This service requires a volume ».
 2. Changez dans `staging` : `APP_URL`, `BETTER_AUTH_URL`, `PASSKEY_RP_ID`, `BETTER_AUTH_SECRET`,
    `ENCRYPTION_KEY` (valeurs propres à staging), et la branche déployée.
 3. Données de démo en staging, depuis votre poste, avec l'URL **publique** de la base staging
