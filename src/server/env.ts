@@ -40,7 +40,7 @@ const schema = z.object({
   AI_BATCH_THRESHOLD: z.coerce.number().int().positive().default(20),
 
   RESEND_API_KEY: optional,
-  EMAIL_FROM: z.string().default("ShopAgent <bonjour@example.com>"),
+  EMAIL_FROM: optional.transform((v) => v ?? "ShopAgent <bonjour@example.com>"),
 
   TRIGGER_SECRET_KEY: optional,
 
