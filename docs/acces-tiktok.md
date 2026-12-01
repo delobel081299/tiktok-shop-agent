@@ -101,6 +101,11 @@ Si la réponse est non, voir le plan B au §11.
 - « Local partners should choose only the local market as their target market » [confirmé,
   [64f19899cb677b0286e75d67](https://partner.tiktokshop.com/docv2/page/64f19899cb677b0286e75d67)] → marché
   cible : **France** (bloc « EU » : Allemagne, Italie, France, Espagne, Irlande dans le tableau des catégories).
+- Catégorie à choisir à l'inscription : **App developer > Customer Engagement > Affiliate** [confirmé,
+  [affiliate-integration](https://partner.tiktokshop.com/docv2/page/affiliate-integration)]. Le même guide prévoit
+  ensuite **trois apps** : une app *Affiliate* **Public** (publication dans l'App Store), une app *Affiliate*
+  **Custom** (tests) et une app *Connector* **Custom** « for obtaining necessary access to non-affiliate APIs »
+  (boutique, catalogue, commandes) [confirmé].
 - Pas d'Account Manager requis pour s'inscrire comme ISV : c'est un prérequis du parcours *seller developer*
   [confirmé pour le parcours vendeur ; supposé pour l'ISV]. En revanche il en faut un pour les API Affiliate.
 - Délai de la revue d'inscription : « usually **5 business days** » [confirmé,
@@ -127,7 +132,7 @@ Menu **App & Service → Create app & service** [rapporté, Apideck ; partiellem
 | Champ | Ce qu'on met | Remarque |
 |---|---|---|
 | Type | **Custom** pour les marques pilotes, **Public** ensuite | Custom = partagé par lien d'autorisation, non listé ; Public = listé dans l'App & Service Store, revue obligatoire avant publication. Une app Custom peut être convertie en Public [confirmé]. Une app Custom passe en revue si c'est un « Connector », si elle atteint **25 autorisations** ou sur demande ; en bêta, plafond de **10 boutiques par marché** (Public) et **25** (Custom) [confirmé, [publish-custom-app](https://partner.tiktokshop.com/docv2/page/publish-custom-app), app-review-process] |
-| Catégorie de service | **App developer > Customer Engagement > Affiliate** | **Non modifiable** ; doit d'abord être ajoutée dans *My Account*. Une app ne peut utiliser que les scopes de sa catégorie [confirmé, affiliate-seller-api-overview] → vérifier avant de créer que cette catégorie inclut aussi boutique, catalogue et commandes (question n° 3) |
+| Catégorie de service | **App developer > Customer Engagement > Affiliate** | **Non modifiable** ; doit d'abord être ajoutée dans *My Account*. Une app ne peut utiliser que les scopes de sa catégorie [confirmé, affiliate-seller-api-overview] → les API hors affiliation (catalogue, commandes) passent par une app *Connector* Custom distincte [confirmé, affiliate-integration] |
 | Nom, logo | « ShopAgent » + logo | — |
 | Marché, type de vendeur | France, vendeurs locaux | Marchés ajoutables plus tard [rapporté] |
 | Enable API + Redirect URL | `https://<hôte>/api/tiktok/callback` | Doit correspondre exactement, sans slash final ; modifiable après création [rapporté, Apideck] |

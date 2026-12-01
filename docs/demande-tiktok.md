@@ -35,9 +35,9 @@ Partner Center sont en anglais). Le pourquoi de chaque étape et les sources son
 - [ ] Aller sur **https://partner.tiktokshop.com** (pas la version US) → créer le compte.
 - [ ] Dans le *business guide* : **« For app developers (ISV) » → « Start Business »**.
 - [ ] Région d'enregistrement : **France** (doit correspondre au Kbis). Marché cible : **France** uniquement
-      (règle pour les partenaires locaux). Catégorie : celle qui mentionne l'affiliation / la gestion de
-      créateurs si elle est proposée ; **notez toutes les catégories proposées** (capture d'écran) : elles
-      répondent en partie à la question de l'UE.
+      (règle pour les partenaires locaux). Catégorie : **App developer > Customer Engagement > Affiliate**
+      (valeur indiquée par le guide officiel des API Affiliate). Si « Affiliate » n'apparaît pas pour la
+      France : capture d'écran de la liste proposée, c'est déjà une réponse sur l'UE.
 - [ ] Téléverser les documents, accepter les conditions (lire au passage les « EU: TikTok Shop Developer
       Terms of Service », résumées dans acces-tiktok.md §8).
 - [ ] Une fois le compte actif : ouvrir la documentation d'une API Affiliate (ex. « Search Creators in Creator
