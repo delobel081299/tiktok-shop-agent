@@ -9,7 +9,7 @@ l’heuristique : la colonne « Heuristique » montre d’où elle part.
 | 1 | Créatrice skincare qui vend déjà, audience pile dans la cible | très bon choix | 75–100 | 86 | déjà dedans | chaleureux (vous) | 15 % | oui | pas de réponse à l’invitation (n° 1) |
 | 2 | Petit compte (10 k) très engagé qui vend bien | petit compte qui vend | 70–100 | 84 | déjà dedans | décontracté (tu) | 18 % | oui | échantillon reçu, pas de vidéo (n° 1) |
 | 3 | Gros compte lifestyle (1,2 M) qui n’a jamais vendu | faux ami | 35–60 | 34 | l’IA doit monter (≥ 1) | professionnel (vous) | 20 % | oui | pas de réponse à l’invitation (n° 2) |
-| 4 | Bonne créatrice beauté, audience surtout hors de France | audience hors France | 40–65 | 78 | l’IA doit baisser (≥ 13) | décontracté (tu) | 15 % | non | pas de réponse à l’invitation (n° 1) |
+| 4 | Bonne créatrice beauté, audience surtout hors de France | audience hors France | 40–65 | 68 | l’IA doit baisser (≥ 3) | décontracté (tu) | 15 % | non | pas de réponse à l’invitation (n° 1) |
 | 5 | Créateur gaming qui vend des accessoires tech | hors cible | 0–35 | 43 | l’IA doit baisser (≥ 8) | chaleureux (vous) | 12 % | oui | pas de réponse à l’invitation (n° 1) |
 | 6 | Créatrice bien-être et sommeil, catégorie voisine | très bon choix | 70–100 | 80 | déjà dedans | chaleureux (vous) | 15 % | oui | échantillon reçu, pas de vidéo (n° 2) |
 | 7 | Données d’audience absentes et pas de bio | données manquantes | 45–75 | 61 | déjà dedans | décontracté (tu) | 15 % | oui | pas de réponse à l’invitation (n° 1) |
@@ -24,7 +24,7 @@ l’heuristique : la colonne « Heuristique » montre d’où elle part.
 | 16 | Maman Montessori pour un produit à 129 € | très bon choix | 75–100 | 85 | déjà dedans | chaleureux (vous) | 12 % | non | pas de réponse à l’invitation (n° 1) |
 | 17 | Humoriste à audience adolescente pour un produit de parents | hors cible | 0–30 | 28 | déjà dedans | décontracté (tu) | 15 % | oui | pas de réponse à l’invitation (n° 1) |
 | 18 | Créatrice déco cocooning | très bon choix | 70–100 | 77 | déjà dedans | chaleureux (vous) | 15 % | oui | échantillon reçu, pas de vidéo (n° 1) |
-| 19 | Créatrice organisation cuisine, audience à moitié belge | audience hors France | 50–80 | 79 | déjà dedans | professionnel (vous) | 15 % | oui | pas de réponse à l’invitation (n° 1) |
+| 19 | Créatrice organisation cuisine, audience à moitié belge | audience hors France | 50–80 | 73 | déjà dedans | professionnel (vous) | 15 % | oui | pas de réponse à l’invitation (n° 1) |
 | 20 | Jeune papa créateur, audience mixte | cible partielle | 55–85 | 75 | déjà dedans | décontracté (tu) | 15 % | oui | échantillon reçu, pas de vidéo (n° 1) |
 
 ## Détail

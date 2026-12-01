@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boundAiScore, categoryFit, heuristicScore, salesPower, tokenize, type ScoringCreator, type ScoringProduct } from "@/server/domain/scoring";
+import { boundAiScore, categoryFit, franceSharePenalty, heuristicScore, salesPower, tokenize, type ScoringCreator, type ScoringProduct } from "@/server/domain/scoring";
 
 const product: ScoringProduct = {
   title: "Sérum vitamine C éclat",
@@ -21,6 +21,19 @@ const base: ScoringCreator = {
 };
 
 describe("heuristic scoring", () => {
+  it("penalizes an audience mostly outside France (TikTok Shop France only sells in France)", () => {
+    const audience = (franceShare: number) => ({ ...base.audience!, franceShare });
+    expect(franceSharePenalty(audience(0.92))).toBe(0);
+    expect(franceSharePenalty(audience(0.6))).toBe(0);
+    expect(franceSharePenalty(audience(0.45))).toBe(-6);
+    expect(franceSharePenalty(audience(0.35))).toBe(-10);
+    expect(franceSharePenalty(null)).toBe(0);
+    const local = heuristicScore(base, product);
+    const abroad = heuristicScore({ ...base, audience: audience(0.35) }, product);
+    expect(local.score - abroad.score).toBeGreaterThanOrEqual(15);
+    expect(abroad.risks).toContain("Audience majoritairement hors de France");
+  });
+
   it("rates a beauty specialist with strong sales highly for a beauty product", () => {
     const s = heuristicScore(base, product);
     expect(s.score).toBeGreaterThanOrEqual(75);

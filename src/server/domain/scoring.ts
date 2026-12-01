@@ -86,6 +86,15 @@ export function keywordFit(creatorKeywords: string[], product: ScoringProduct): 
   return clamp(overlap * 3.5, 0, 10);
 }
 
+/** Below this share of audience in France, the creator is penalized. */
+export const FRANCE_SHARE_FLOOR = 0.6;
+
+export function franceSharePenalty(audience: ScoringCreator["audience"]): number {
+  if (!audience) return 0;
+  const gap = FRANCE_SHARE_FLOOR - clamp(audience.franceShare, 0, 1);
+  return gap > 0 ? -Math.round(gap * 40) : 0;
+}
+
 /**
  * Deterministic pre-score of a creator for a product. Used as-is without an AI key,
  * and as the anchor the AI refines (it may move the score by at most ±15 points).
@@ -113,9 +122,15 @@ export function heuristicScore(creator: ScoringCreator, product: ScoringProduct)
   else if (f.engagement < 4) risks.push("Engagement faible");
 
   if (creator.audience && creator.audience.franceShare >= 0.75) strengths.push("Audience majoritairement française");
-  else if (creator.audience && creator.audience.franceShare < 0.5) risks.push("Audience en partie hors de France");
+  else if (creator.audience && creator.audience.franceShare < 0.5) risks.push("Audience majoritairement hors de France");
+  else if (creator.audience && creator.audience.franceShare < FRANCE_SHARE_FLOOR) risks.push("Audience en partie hors de France");
 
   if (f.keywordFit >= 7) strengths.push("Contenus alignés avec le produit");
+
+  // Only the audience in France can buy on TikTok Shop France: below the floor, reach and sales
+  // power overstate what the creator can sell (-4 points per 10 % under 60 %).
+  const france = franceSharePenalty(creator.audience);
+  if (france < 0) f.penalties += france;
 
   if (creator.followerCount < 2_000) {
     f.penalties -= 5;
