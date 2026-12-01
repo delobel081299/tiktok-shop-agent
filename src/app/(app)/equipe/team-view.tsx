@@ -91,7 +91,7 @@ export function TeamView({ me, myRole, canInvite, members, invitations }: Props)
                       <Text size="sm" fw={560}>
                         {m.name}
                       </Text>
-                      {m.userId === me && <Badge size="xs">Vous</Badge>}
+                      {m.userId === me && <Badge>Vous</Badge>}
                     </Group>
                     <Text size="xs" c="dimmed">
                       {m.email}
