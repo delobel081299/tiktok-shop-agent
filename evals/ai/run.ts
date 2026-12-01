@@ -4,6 +4,7 @@
  *
  *   pnpm ai:eval --only lum-serum-skincare,lum-huile-hors-france --reps 1   # pilot
  *   pnpm ai:eval --reps 2 --max-usd 5                                        # full run
+ *   pnpm ai:eval --variant pilote --regrade      # re-apply the checks to stored outputs, no API call
  *
  * Writes .claude/hillclimb/ai/<variant>/{results.jsonl,errors.jsonl,traces/} (resumable per case × rep) and
  * the team review sheet evals/ai/relecture/<variant>.md.
@@ -28,6 +29,7 @@ const { values: args } = parseArgs({
     variant: { type: "string", default: "baseline" },
     "max-usd": { type: "string", default: "5" },
     concurrency: { type: "string", default: "4" },
+    regrade: { type: "boolean", default: false },
   },
 });
 
@@ -96,6 +98,38 @@ class CaseError extends Error {
   }
 }
 
+/** Applies the checks to one case's outputs (raw model outputs, final score after the ±15 bound). */
+function gradeCase(c: EvalCase, score: number, heuristic: number, rawScoring: scoringPrompt.Output, rawInvite: string, rawFollow: string): Pick<Row, "grade" | "explanation"> {
+  const ctx = { tone: c.campaign.tone, commissionPercent: c.campaign.commissionPercent, freeSample: c.campaign.freeSample, productTitle: c.product.title, brandName: c.brand.name };
+  const [lo, hi] = c.expectedScore;
+  const inRange = score >= lo && score <= hi;
+  const scoring = checkScoring(rawScoring);
+  const invite = checkInvitation(rawInvite, ctx, invitationPrompt.MAX_LENGTH);
+  const follow = checkFollowUp(rawFollow, ctx);
+  return {
+    grade: { score_in_range: inRange ? 1 : 0, scoring_rules: scoring.pass ? 1 : 0, invite_rules: invite.pass ? 1 : 0, followup_rules: follow.pass ? 1 : 0 },
+    explanation: {
+      score_in_range: inRange ? undefined : `score ${score} hors de ${lo}–${hi} (heuristique ${heuristic})`,
+      scoring_rules: explain(scoring),
+      invite_rules: explain(invite),
+      followup_rules: explain(follow),
+    },
+  };
+}
+
+/** Re-applies the current checks to the stored outputs of a variant (no API call). */
+function regrade() {
+  const rows = readRows().map((r) => {
+    const c = CASES.find((x) => x.id === r.prompt_id);
+    if (!c) return r;
+    const trace = JSON.parse(readFileSync(`${DIR}/traces/${r.prompt_id}_rep${r.rep}.json`, "utf8")) as { role: string; name?: string; content: string }[];
+    const output = (name: string) => JSON.parse(trace.find((t) => t.role === "assistant" && t.name === name)!.content);
+    return { ...r, ...gradeCase(c, r.meta.score, r.meta.heuristic, output("scoring"), output("invitation").message, output("follow-up").message) };
+  });
+  writeFileSync(`${DIR}/results.jsonl`, rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
+  console.log(`${rows.length} exécutions renotées (${DIR})`);
+}
+
 async function runCase(c: EvalCase, rep: number): Promise<{ row: Row; trace: unknown[] }> {
   const calls: AiCallRecord[] = [];
   const work = store.run(calls, async () => {
@@ -132,16 +166,14 @@ async function runCase(c: EvalCase, rep: number): Promise<{ row: Row; trace: unk
   if (wrongModel) throw new CaseError("served-model-mismatch", `served by ${wrongModel.model}, expected ${aiModel()}`, calls);
 
   const byUse = (u: string) => calls.find((k) => k.useCase === u)!;
-  const rawScoring = byUse("scoring").output as scoringPrompt.Output;
-  const rawInvite = (byUse("invitation").output as { message: string }).message;
-  const rawFollow = (byUse("follow-up").output as { message: string }).message;
-  const ctx = { tone: c.campaign.tone, commissionPercent: c.campaign.commissionPercent, freeSample: c.campaign.freeSample, productTitle: c.product.title, brandName: c.brand.name };
-
-  const [lo, hi] = c.expectedScore;
-  const inRange = out.score.score >= lo && out.score.score <= hi;
-  const scoring = checkScoring(rawScoring);
-  const invite = checkInvitation(rawInvite, ctx, invitationPrompt.MAX_LENGTH);
-  const follow = checkFollowUp(rawFollow, ctx);
+  const g = gradeCase(
+    c,
+    out.score.score,
+    out.score.heuristicScore,
+    byUse("scoring").output as scoringPrompt.Output,
+    (byUse("invitation").output as { message: string }).message,
+    (byUse("follow-up").output as { message: string }).message,
+  );
 
   const callRows = calls.map((k) => ({
     useCase: k.useCase,
@@ -159,13 +191,7 @@ async function runCase(c: EvalCase, rep: number): Promise<{ row: Row; trace: unk
     tags: c.tags,
     stop_reason: calls.at(-1)?.stopReason ?? null,
     status: calls.some((k) => k.stopReason === "max_tokens") ? "truncated" : "ok",
-    grade: { score_in_range: inRange ? 1 : 0, scoring_rules: scoring.pass ? 1 : 0, invite_rules: invite.pass ? 1 : 0, followup_rules: follow.pass ? 1 : 0 },
-    explanation: {
-      score_in_range: inRange ? undefined : `score ${out.score.score} hors de ${lo}–${hi} (heuristique ${out.score.heuristicScore})`,
-      scoring_rules: explain(scoring),
-      invite_rules: explain(invite),
-      followup_rules: explain(follow),
-    },
+    ...g,
     model: calls[0]!.model,
     usage,
     cost_usd: callRows.reduce((a, k) => a + k.cost_usd, 0),
@@ -257,10 +283,14 @@ ${body}`,
 }
 
 async function main() {
-  if (!isAiEnabled()) throw new Error("ANTHROPIC_API_KEY is required (this eval calls the real API)");
   const only = args.only?.split(",").map((s) => s.trim());
   const cases = only ? CASES.filter((c) => only.includes(c.id)) : CASES;
   if (only && cases.length !== only.length) throw new Error(`Unknown case id in --only: ${only.filter((id) => !CASES.some((c) => c.id === id)).join(", ")}`);
+  if (args.regrade) {
+    regrade();
+    return summarize(cases, readRows().reduce((a, r) => a + r.cost_usd, 0), false);
+  }
+  if (!isAiEnabled()) throw new Error("ANTHROPIC_API_KEY is required (this eval calls the real API)");
 
   mkdirSync(`${DIR}/traces`, { recursive: true });
   writeFileSync(`${ROOT}/_state.json`, JSON.stringify({ flow: "ai", metrics: METRICS, perf_fields: ["latency_s", "usage"] }, null, 2));
@@ -300,6 +330,10 @@ async function main() {
     }
   });
 
+  summarize(cases, spent, stopped);
+}
+
+function summarize(cases: EvalCase[], spent: number, stopped: boolean) {
   const rows = readRows().filter((r) => cases.some((c) => c.id === r.prompt_id));
   const ok = rows.filter((r) => r.status === "ok");
   console.log(`\n${rows.length} exécutions notées${stopped ? " (arrêt : budget atteint)" : ""} · coût total ${spent.toFixed(3)} $`);

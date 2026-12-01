@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkFollowUp, checkInvitation, checkScoring, mentionsCommission, mentionsProduct, usesTu, usesVous } from "../evals/ai/checks";
+import { checkFollowUp, checkInvitation, checkScoring, mentionsCommission, mentionsProduct, usesTu, usesVous, withoutSignature } from "../evals/ai/checks";
 
 const ctx = { tone: "décontracté", commissionPercent: 15, freeSample: true, productTitle: "Sérum apaisant à l’aloe vera", brandName: "Maison Lumière" };
 
@@ -43,4 +43,19 @@ describe("AI eval checks", () => {
     const bad = { score: 80, explanation: "Je pense que le pré-score est bon. Elle vend.", strengths: ["Un point fort beaucoup trop long pour la règle"], risks: ["a", "b", "c"] };
     expect(checkScoring(bad).failures.length).toBeGreaterThanOrEqual(4);
   });
+
+  // Regressions found on the first paid pilot (2026-12-01): grader bugs, not model faults.
+  it("does not count the brand signature as a sentence", () => {
+    const msg =
+      "Salut Manon ! Chez Maison Lumière, on fabrique des cosmétiques naturels en Provence, et tes vidéos clean beauty autour de l’hydratation nous parlent beaucoup. On aimerait te faire découvrir notre Crème hydratante à l’aloe vera, pensée pour les peaux sensibles. On t’envoie un échantillon gratuit pour que tu la testes tranquillement, avec une commission de 15 % sur les ventes. Si ça te tente, on serait ravis de travailler avec toi ! Maison Lumière";
+    expect(withoutSignature(msg, "Maison Lumière").endsWith("avec toi !")).toBe(true);
+    expect(checkInvitation(msg, { ...ctx, productTitle: "Crème hydratante à l’aloe vera" }, 480)).toEqual({ pass: true, failures: [] });
+  });
+
+  it("does not read « jeune » as « je »", () => {
+    const out = { score: 74, explanation: "Univers capillaire aligné et audience féminine jeune, mais 35 % d’audience en France.", strengths: ["Routines capillaires"], risks: [] };
+    expect(checkScoring(out).pass).toBe(true);
+    expect(checkScoring({ ...out, explanation: "J’aime ce profil." }).failures).toContain("« je » dans l’explication");
+  });
 });
+

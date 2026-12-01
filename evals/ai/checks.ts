@@ -49,7 +49,7 @@ export function checkScoring(out: scoringPrompt.Output): CheckResult {
   const ex = out.explanation.trim();
   if (ex.length > 200) f.push(`explication de ${ex.length} caractères (max 200)`);
   if (sentences(ex) > 1) f.push(`explication en ${sentences(ex)} phrases (une attendue)`);
-  if (/(^|[^\p{L}])(je|j[’'])/iu.test(ex)) f.push("« je » dans l’explication");
+  if (/(^|[^\p{L}])(je(?![\p{L}])|j[’'](?=\p{L}))/iu.test(ex)) f.push("« je » dans l’explication");
   if (/pré-?score|heuristi/i.test([ex, ...out.strengths, ...out.risks].join(" "))) f.push("mentionne le pré-score");
   if (out.strengths.length < 1 || out.strengths.length > 3) f.push(`${out.strengths.length} points forts (1 à 3)`);
   if (out.risks.length > 2) f.push(`${out.risks.length} points d’attention (max 2)`);
@@ -85,11 +85,18 @@ export function mentionsProduct(s: string, title: string): boolean {
   return key.length > 0 && key.every((w) => norm(s).includes(w));
 }
 
+const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** The prompts allow a short signature (the brand name): it is not a sentence. */
+export function withoutSignature(s: string, brand: string): string {
+  return s.replace(new RegExp(`[\\s—–-]*(?:l[’']équipe\\s+)?${escapeRe(brand)}\\s*[.!]?\\s*$`, "iu"), "").trim();
+}
+
 export function checkInvitation(raw: string, ctx: MessageContext, maxLength: number): CheckResult {
   const f: string[] = [];
   const s = raw.trim();
   if (s.length > maxLength) f.push(`${s.length} caractères (max ${maxLength})`);
-  const n = sentences(s);
+  const n = sentences(withoutSignature(s, ctx.brandName));
   if (n < 3 || n > 5) f.push(`${n} phrases (3 à 5)`);
   addressCheck(s, ctx.tone, f);
   if (!mentionsCommission(s, ctx.commissionPercent)) f.push(`commission de ${ctx.commissionPercent} % absente`);
@@ -105,7 +112,7 @@ export function checkFollowUp(raw: string, ctx: MessageContext): CheckResult {
   const f: string[] = [];
   const s = raw.trim();
   if (s.length > 300) f.push(`${s.length} caractères (max 300)`);
-  const n = sentences(s);
+  const n = sentences(withoutSignature(s, ctx.brandName));
   if (n < 2 || n > 3) f.push(`${n} phrases (2 à 3)`);
   addressCheck(s, ctx.tone, f);
   if (HYPE.test(s)) f.push("superlatif creux ou promesse de gains");
