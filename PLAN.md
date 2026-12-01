@@ -170,7 +170,7 @@ Code :
 - [x] Parcours E2E Playwright dans la CI (`pnpm e2e` : inscription → marque → boutique → créateurs → campagne envoyée ; écrans de la marque de démo)
 - [ ] IA réelle : clé en place sur Railway (production et staging), `pnpm ai:smoke` passe (notation, invitation, relance par l’IA, 1er décembre 2026). Reste : petit jeu d’évaluation (scores + messages relus par l'équipe), coût par marque et par mois
 - [ ] Trigger.dev en production (tâches planifiées), alertes Sentry, événements PostHog clés
-- [ ] Pages légales : CGU, confidentialité, DPA (sous-traitance RGPD), mentions légales, bandeau cookies
+- [ ] Pages légales : CGU, confidentialité, DPA (sous-traitance RGPD), mentions légales, bandeau cookies (pages et bandeau en place ; PostHog ne démarre qu’après accord. Reste : informations société dans `src/lib/legal.ts`, points marqués « à vérifier », relecture par un juriste)
 - [ ] Sauvegardes Postgres et procédure de restauration testée
 
 ### Phase 2 — Vrai client TikTok (dès l'accès obtenu)

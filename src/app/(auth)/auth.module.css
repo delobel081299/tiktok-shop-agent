@@ -81,12 +81,33 @@
 
 .formSide {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 32px 20px;
+  padding: 32px 20px 20px;
 }
 
 .form {
   width: 100%;
   max-width: 380px;
+  margin-block: auto;
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  margin-top: 32px;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.legal a {
+  color: var(--app-text-muted);
+  text-decoration: none;
+  transition: color 150ms ease-out;
+}
+
+.legal a:hover {
+  color: var(--mantine-color-text);
+  text-decoration: underline;
 }

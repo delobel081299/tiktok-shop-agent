@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Stack, Text } from "@mantine/core";
 import { Logo } from "@/components/logo";
 import classes from "./auth.module.css";
@@ -31,6 +32,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </aside>
       <main className={classes.formSide}>
         <div className={classes.form}>{children}</div>
+        <nav className={classes.legal} aria-label="Informations légales">
+          <Link href="/conditions">Conditions</Link>
+          <Link href="/confidentialite">Confidentialité</Link>
+          <Link href="/mentions-legales">Mentions légales</Link>
+        </nav>
       </main>
     </div>
   );

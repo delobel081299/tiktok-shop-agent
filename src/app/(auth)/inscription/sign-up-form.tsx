@@ -98,7 +98,18 @@ export function SignUpForm({ providers, redirectTo, devMailbox }: { providers: (
           />
           <Checkbox
             mt={4}
-            label="J’accepte les conditions d’utilisation et la politique de confidentialité"
+            label={
+              <>
+                J’accepte les{" "}
+                <Anchor href="/conditions" target="_blank" inherit>
+                  conditions d’utilisation
+                </Anchor>{" "}
+                et la{" "}
+                <Anchor href="/confidentialite" target="_blank" inherit>
+                  politique de confidentialité
+                </Anchor>
+              </>
+            }
             key={form.key("terms")}
             {...form.getInputProps("terms", { type: "checkbox" })}
           />

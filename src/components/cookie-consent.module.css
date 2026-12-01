@@ -1,0 +1,30 @@
+.banner {
+  position: fixed;
+  z-index: 300;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--app-surface);
+  box-shadow:
+    0 8px 24px -8px rgb(0 0 0 / 0.18),
+    0 2px 6px rgb(0 0 0 / 0.06);
+}
+
+.text {
+  flex: 1 1 320px;
+  line-height: 1.5;
+}
+
+.actions {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
