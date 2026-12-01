@@ -1,3 +1,4 @@
+import { systemActor, track } from "@/server/analytics";
 import { and, desc, eq, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { affiliateOrder, campaign, campaignProduct, collaboration, collaborationEvent, creator, organization, product } from "@/server/db/schema";
@@ -67,6 +68,11 @@ export async function applyStage(
     actorUserId: meta.actorUserId ?? null,
     createdAt: at,
   });
+  if (collab.stage !== to && (to === "accepted" || to === "generating_sales")) {
+    await track(to === "accepted" ? "collaboration_accepted" : "first_sale", meta.actorUserId ?? systemActor(scope.orgId), scope.orgId, {
+      source: typeof meta.payload?.source === "string" ? meta.payload.source : "app",
+    });
+  }
   return updated!;
 }
 

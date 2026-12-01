@@ -1,3 +1,4 @@
+import { track } from "@/server/analytics";
 import "server-only";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -123,6 +124,13 @@ export const auth = betterAuth({
     },
   },
   databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await track("signed_up", user.id, null);
+        },
+      },
+    },
     session: {
       create: {
         // Activate the user's first organization on sign-in so the app has a tenant context.
@@ -146,6 +154,11 @@ export const auth = betterAuth({
       roles,
       creatorRole: "owner",
       membershipLimit: 50,
+      organizationHooks: {
+        afterCreateOrganization: async ({ organization, user }) => {
+          await track("brand_created", user.id, organization.id);
+        },
+      },
       invitationExpiresIn: 60 * 60 * 24 * 7,
       sendInvitationEmail: async (data) => {
         const url = `${appUrl()}/invitation/${data.id}`;

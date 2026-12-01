@@ -77,6 +77,7 @@ export const discoverCreatorsAction = orgAction(async (ctx, raw: z.infer<typeof 
     audienceGender: f.audienceGender,
     minFranceShare: f.minFranceShare,
   });
+  await track("creators_discovered", ctx.userId, ctx.orgId, { found: found.length });
   refresh("/createurs");
   return { count: found.length };
 });
@@ -178,6 +179,7 @@ export const generateRecommendationsAction = orgAction(async (ctx, input: { send
 
 export const applyRecommendationAction = orgAction(async (ctx, id: string) => {
   await applyRecommendation(ctx, id);
+  await track("recommendation_applied", ctx.userId, ctx.orgId);
   refresh("/recommandations", "/pipeline");
 });
 

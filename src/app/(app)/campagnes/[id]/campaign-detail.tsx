@@ -264,6 +264,7 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
           verticalSpacing="md"
           highlightOnHover
           records={collaborations}
+          noRecordsText="Aucun créateur dans cette campagne"
           selectedRecords={editable ? selected : undefined}
           onSelectedRecordsChange={editable ? setSelected : undefined}
           isRecordSelectable={(r) => r.stage === "draft"}

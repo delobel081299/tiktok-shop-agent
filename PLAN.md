@@ -170,7 +170,8 @@ Code :
 - [x] Parcours E2E Playwright dans la CI (`pnpm e2e` : inscription → marque → boutique → créateurs → campagne envoyée ; écrans de la marque de démo)
 - [x] IA réelle : clé en place (production et staging), `pnpm ai:smoke` ; jeu d’évaluation de 20 cas (`evals/ai/`, `pnpm ai:eval`) : 36/40 scores dans la fourchette attendue, règles de rédaction 39-40/40 ; coût ≈ 5 € par marque et par mois en usage typique (`evals/ai/cout-par-marque.md`)
 - [x] IA : audience majoritairement hors de France mieux pénalisée (heuristique + prompt `scoring-v2`) : évaluation 40/40 scores dans la fourchette
-- [ ] Événements PostHog clés du parcours (inscription, marque, boutique, créateurs, envoi, première vente) : seuls `campaign_created` et `campaign_sent` existent
+- [x] Événements PostHog clés du parcours : `signed_up`, `brand_created`, `shop_connected`, `creators_discovered`, `campaign_created`, `campaign_sent`, `collaboration_accepted`, `first_sale`, `recommendation_applied` (actifs dès que la clé PostHog existe)
+- [x] Interface 100 % française : textes vides des tableaux (test de garde), inscription « Bêta fermée sur invitation »
 - [ ] Trigger.dev en production (tâches planifiées), alertes Sentry : à faire avec les comptes, voir ci-dessous
 - [ ] Pages légales : CGU, confidentialité, DPA (sous-traitance RGPD), mentions légales, bandeau cookies (pages et bandeau en place ; PostHog ne démarre qu’après accord. Reste : informations société dans `src/lib/legal.ts`, points marqués « à vérifier », relecture par un juriste)
 - [ ] Sauvegardes Postgres et procédure de restauration testée

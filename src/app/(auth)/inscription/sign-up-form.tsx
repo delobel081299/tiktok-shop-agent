@@ -79,7 +79,7 @@ export function SignUpForm({ providers, redirectTo, devMailbox }: { providers: (
       <div>
         <Title order={1}>Créez votre compte</Title>
         <Text c="dimmed" mt={4}>
-          14 jours d’essai, sans carte bancaire.
+          Bêta fermée sur invitation.
         </Text>
       </div>
       <SocialButtons providers={providers} callbackURL={redirectTo} />

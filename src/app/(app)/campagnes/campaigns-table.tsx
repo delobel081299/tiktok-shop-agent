@@ -46,6 +46,7 @@ export function CampaignsTable({ campaigns }: { campaigns: Row[] }) {
         highlightOnHover
         verticalSpacing="md"
         records={campaigns}
+        noRecordsText="Aucune campagne"
         onRowClick={({ record }) => router.push(`/campagnes/${record.id}`)}
         columns={[
           {

@@ -282,6 +282,7 @@ export function PipelineBoard({ campaignId, isMock, lastSyncedAt, campaigns, tas
             <Accordion.Panel>
               <DataTable
                 records={closed}
+                noRecordsText="Aucune collaboration terminée"
                 onRowClick={({ record }) => setOpen(record)}
                 columns={[
                   { accessor: "handle", title: "Créateur", render: (i) => `@${i.handle}` },

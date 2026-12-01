@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { track } from "@/server/analytics";
 import { getSession, isMember } from "@/server/auth/context";
 import { verifyOAuthState } from "@/server/services/oauth-state";
 import { completeShopConnection } from "@/server/services/shops";
@@ -20,7 +21,8 @@ export async function GET(req: NextRequest) {
     return fail("Lien de connexion invalide. Recommencez depuis ShopAgent.");
   }
   try {
-    await completeShopConnection(state, code);
+    const { orgId } = await completeShopConnection(state, code);
+    await track("shop_connected", session.user.id, orgId, { provider: env().TIKTOK_CLIENT });
     return NextResponse.redirect(`${base}/boutique?connectee=1`);
   } catch (err) {
     return fail(toMessage(err));

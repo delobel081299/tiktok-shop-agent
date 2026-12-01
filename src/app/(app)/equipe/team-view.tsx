@@ -76,6 +76,7 @@ export function TeamView({ me, myRole, canInvite, members, invitations }: Props)
         </Text>
         <DataTable
           records={members}
+          noRecordsText="Aucun membre"
           verticalSpacing="sm"
           columns={[
             {
@@ -158,6 +159,7 @@ export function TeamView({ me, myRole, canInvite, members, invitations }: Props)
           </Text>
           <DataTable
             records={invitations}
+            noRecordsText="Aucune invitation en attente"
             columns={[
               { accessor: "email", title: "E-mail" },
               { accessor: "role", title: "Rôle", render: (i) => <Badge color="gray">{roleLabel(i.role)}</Badge> },
