@@ -267,7 +267,7 @@ Hello,
 We are [Company legal name], a French company registered in Partner Center as an app developer (ISV)
 [Partner Center account e-mail / partner ID]. We are building ShopAgent, an affiliate-management app for
 French brands selling on TikTok Shop France (creator discovery, target collaborations, follow-ups, sample
-and affiliate-order tracking). Before creating our app we would like to confirm the following:
+and affiliate-order tracking). We have created our app and would like to confirm the following:
 
 1. Scope review: our Custom app "ShopAgent" (category Creator collaborations, market France, local
    sellers, ID [app/service ID]) has requested Read Creator Marketplace, Read Seller Affiliate
@@ -280,7 +280,7 @@ and affiliate-order tracking). Before creating our app we would like to confirm 
 3. Catalog: product scopes are not offered in the Creator collaborations category. We also registered the
    Connector category; should we create a second Custom app there for Shop Authorized Information and
    read-only Product scopes, and can one seller authorize both apps?
-4. App type: for a pilot with 2–3 French brands, do you recommend a Custom app first and converting it to a
+4. App type: for a pilot with 2–3 French brands we chose a Custom app; can we convert it to a
    Public app later?
 5. Reviews: for a French ISV, which reviews apply (compliance & legal due diligence, data security and
    privacy review, app review)? What does "Security review is waived if applying in line with local
