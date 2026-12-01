@@ -168,10 +168,28 @@ Code :
 - [ ] Environnements staging et production, domaines, variables (fait sur `*.up.railway.app`, déploiement auto depuis `main` après la CI, clé Anthropic, staging avec données de démo ; reste : domaine personnalisé, Resend)
 - [x] CI GitHub Actions : typecheck, tests (Postgres), build, bundle worker, images Docker
 - [x] Parcours E2E Playwright dans la CI (`pnpm e2e` : inscription → marque → boutique → créateurs → campagne envoyée ; écrans de la marque de démo)
-- [ ] IA réelle : clé en place sur Railway (production et staging), `pnpm ai:smoke` passe (notation, invitation, relance par l’IA, 1er décembre 2026). Reste : petit jeu d’évaluation (scores + messages relus par l'équipe), coût par marque et par mois
-- [ ] Trigger.dev en production (tâches planifiées), alertes Sentry, événements PostHog clés
+- [x] IA réelle : clé en place (production et staging), `pnpm ai:smoke` ; jeu d’évaluation de 20 cas (`evals/ai/`, `pnpm ai:eval`) : 36/40 scores dans la fourchette attendue, règles de rédaction 39-40/40 ; coût ≈ 5 € par marque et par mois en usage typique (`evals/ai/cout-par-marque.md`)
+- [ ] IA : mieux pénaliser une audience majoritairement hors de France (seul défaut relevé par l’évaluation : heuristique et IA laissent ces profils trop haut)
+- [ ] Événements PostHog clés du parcours (inscription, marque, boutique, créateurs, envoi, première vente) : seuls `campaign_created` et `campaign_sent` existent
+- [ ] Trigger.dev en production (tâches planifiées), alertes Sentry : à faire avec les comptes, voir ci-dessous
 - [ ] Pages légales : CGU, confidentialité, DPA (sous-traitance RGPD), mentions légales, bandeau cookies (pages et bandeau en place ; PostHog ne démarre qu’après accord. Reste : informations société dans `src/lib/legal.ts`, points marqués « à vérifier », relecture par un juriste)
 - [ ] Sauvegardes Postgres et procédure de restauration testée
+
+Fin de phase 1, en un seul bloc (décision du 1er décembre 2026 : on développe d’abord, on crée les comptes à la fin,
+notamment parce qu’il n’y a pas encore de nom de domaine). Rien de ceci ne bloque le développement : sans clé, chaque
+service est simplement désactivé. Les services Railway lisent déjà ces variables partagées : il suffit de les saisir
+(Project Settings → Shared Variables, puis **Deploy**).
+
+| À créer | Pour quoi | Variables Railway / action |
+|---|---|---|
+| Nom de domaine (ex. `shopagent.fr`) | Prérequis de Resend et de l’URL publique | Railway → web → Custom Domain `app.<domaine>` + CNAME ; puis `APP_URL`, `BETTER_AUTH_URL`, `PASSKEY_RP_ID` |
+| Resend (domaine vérifié, région Irlande) | E-mails : vérification à l’inscription, invitations, rapport du lundi. **Indispensable** pour ouvrir la bêta | `RESEND_API_KEY`, `EMAIL_FROM` |
+| Sentry (organisation en région UE) | Alertes sur les erreurs en production | `SENTRY_DSN` ; règles d’alerte dans Sentry |
+| PostHog (EU Cloud) | Mesure d’usage de la bêta ; le bandeau cookies s’affiche dès que la clé existe | `NEXT_PUBLIC_POSTHOG_KEY` |
+| Trigger.dev (facultatif au début) | Tâches longues en arrière-plan avec reprises ; utile avec la vraie API TikTok | `TRIGGER_SECRET_KEY`, `pnpm trigger:deploy`, puis retirer le service worker |
+| Google Cloud OAuth (facultatif) | Bouton « Continuer avec Google » | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` ; URL de retour `https://<domaine>/api/auth/callback/google` |
+| Railway Pro | Sauvegardes Postgres planifiées (refusées en Hobby) | Puis activer les sauvegardes et tester une restauration en staging |
+| Informations société | Pages légales | Remplir `src/lib/legal.ts`, lever les « à vérifier », relecture par un juriste |
 
 ### Phase 2 — Vrai client TikTok (dès l'accès obtenu)
 

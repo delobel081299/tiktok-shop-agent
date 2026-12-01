@@ -57,5 +57,25 @@ describe("AI eval checks", () => {
     expect(checkScoring(out).pass).toBe(true);
     expect(checkScoring({ ...out, explanation: "J’aime ce profil." }).failures).toContain("« je » dans l’explication");
   });
-});
 
+  // Regressions found on the first full run (2026-12-01): grader bugs, not model faults.
+  it("counts words like a reader (numbers and symbols)", () => {
+    const out = { score: 90, explanation: "Profil aligné.", strengths: ["Audience 90 % France, 78 % femmes", "5 100 € de ventes en 30 jours"], risks: [] };
+    expect(checkScoring(out).pass).toBe(true);
+    expect(checkScoring({ ...out, strengths: ["85 ventes et 3 900 € en 30 jours"] }).failures).toContain("« 85 ventes et 3 900 € en 30 jours » dépasse 6 mots");
+  });
+
+  it("accepts « nous vous l’offrons » as a sample mention", () => {
+    const msg =
+      "Bonjour Emma, vos séances de yoga de 20 minutes à la maison donnent envie de dérouler son tapis. Nous aimerions vous faire découvrir notre Tapis de yoga liège 6 mm. Nous vous l’offrons pour le tester, avec une commission de 15 % sur les ventes. Ce serait un plaisir de collaborer avec vous ! Atelier Sportif";
+    expect(checkInvitation(msg, { tone: "chaleureux", commissionPercent: 15, freeSample: true, productTitle: "Tapis de yoga liège 6 mm", brandName: "Atelier Sportif" }, 480).pass).toBe(true);
+  });
+
+  it("allows « vos » addressing a family in a « tu » message, not « vous »", () => {
+    const base = { tone: "décontracté", commissionPercent: 15, freeSample: true, productTitle: "Tapis de jeu réversible", brandName: "Petit Nid" };
+    const msg =
+      "Salut Hugo ! On suit tes vidéos de papa de jumeaux. Notre Tapis de jeu réversible pourrait trouver sa place dans vos moments d’éveil avec les jumeaux. On t’en envoie un gratuitement, avec une commission de 15 % sur les ventes. Ça te tente ? Petit Nid";
+    expect(checkInvitation(msg, base, 480).pass).toBe(true);
+    expect(checkInvitation(msg.replace("Ça te tente ?", "Cela vous tente ?"), base, 480).failures).toContain("vouvoiement dans un ton décontracté");
+  });
+});

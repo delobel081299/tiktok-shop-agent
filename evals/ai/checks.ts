@@ -12,7 +12,13 @@ export interface CheckResult {
 
 const result = (failures: string[]): CheckResult => ({ pass: failures.length === 0, failures });
 
-const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+/** Words as a reader counts them: « 3 000 » is one number, lone symbols (%, €, /, :) are not words. */
+const words = (s: string) =>
+  s
+    .replace(/(\d)[\s\u202f\u00a0](?=\d{3}\b)/g, "$1")
+    .trim()
+    .split(/\s+/)
+    .filter((w) => /[\p{L}\d]/u.test(w)).length;
 // Pictographic emojis (not punctuation or accented letters).
 const emojiCount = (s: string) => (s.match(/\p{Extended_Pictographic}/gu) ?? []).length;
 const sentences = (s: string) => s.split(/(?<=[.!?…])\s+(?=[A-ZÀ-ÖØ-Ý«"])/u).filter((x) => x.trim()).length;
@@ -24,13 +30,17 @@ export function usesTu(s: string): boolean {
 export function usesVous(s: string): boolean {
   return /(^|[^\p{L}])(vous|votre|vos)(?![\p{L}])/iu.test(s);
 }
+/** Formal address beyond « vos », which can address a family or a group even in a « tu » message. */
+function usesSingularVous(s: string): boolean {
+  return /(^|[^\p{L}])(vous|votre)(?![\p{L}])/iu.test(s);
+}
 
 function addressCheck(s: string, tone: string, failures: string[]) {
   const tu = usesTu(s);
   const vous = usesVous(s);
   if (tone === "décontracté") {
     if (!tu) failures.push("ton décontracté sans tutoiement");
-    if (vous) failures.push("vouvoiement dans un ton décontracté");
+    if (usesSingularVous(s)) failures.push("vouvoiement dans un ton décontracté");
   } else {
     if (!vous) failures.push(`ton ${tone} sans vouvoiement`);
     if (tu) failures.push(`tutoiement dans un ton ${tone}`);
@@ -101,7 +111,7 @@ export function checkInvitation(raw: string, ctx: MessageContext, maxLength: num
   addressCheck(s, ctx.tone, f);
   if (!mentionsCommission(s, ctx.commissionPercent)) f.push(`commission de ${ctx.commissionPercent} % absente`);
   if (!mentionsProduct(s, ctx.productTitle)) f.push("produit non nommé");
-  if (ctx.freeSample && !/échantillon|offert|gratuit/i.test(s)) f.push("échantillon gratuit non mentionné");
+  if (ctx.freeSample && !/échantillon|offr|offert|gratuit/i.test(s)) f.push("échantillon gratuit non mentionné");
   if (!ctx.freeSample && /échantillon (gratuit|offert)|offert gratuitement|on t[’']envoie|nous vous envoyons/i.test(s)) f.push("promet un échantillon non prévu");
   if (HYPE.test(s)) f.push("superlatif creux ou promesse de gains");
   forbiddenCheck(s, 2, f);
