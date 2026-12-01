@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, Paper, Stack, Text, Title } from "@mantine/core";
-import { DataTable } from "mantine-datatable";
+import { DataTable } from "@/components/data-table";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatBps, formatDate, formatEuros, formatPercent } from "@/components/format";
@@ -46,6 +46,7 @@ export function CampaignsTable({ campaigns }: { campaigns: Row[] }) {
         highlightOnHover
         verticalSpacing="md"
         records={campaigns}
+        noRecordsText="Aucune campagne pour l’instant : créez la première avec « Nouvelle campagne »"
         onRowClick={({ record }) => router.push(`/campagnes/${record.id}`)}
         columns={[
           {

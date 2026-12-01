@@ -2,7 +2,7 @@
 
 import { AreaChart } from "@mantine/charts";
 import { Anchor, Avatar, Button, Checkbox, Grid, Group, Paper, SegmentedControl, Stack, Text, Title } from "@mantine/core";
-import { DataTable } from "mantine-datatable";
+import { DataTable } from "@/components/data-table";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { formatEuros, formatEurosCompact, formatNumber, formatPercent } from "@/components/format";

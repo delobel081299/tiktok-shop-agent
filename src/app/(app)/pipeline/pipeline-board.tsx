@@ -36,7 +36,7 @@ import {
   Prohibit,
   VideoCamera,
 } from "@phosphor-icons/react";
-import { DataTable } from "mantine-datatable";
+import { DataTable } from "@/components/data-table";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
@@ -282,6 +282,7 @@ export function PipelineBoard({ campaignId, isMock, lastSyncedAt, campaigns, tas
             <Accordion.Panel>
               <DataTable
                 records={closed}
+                noRecordsText="Aucune collaboration terminée"
                 onRowClick={({ record }) => setOpen(record)}
                 columns={[
                   { accessor: "handle", title: "Créateur", render: (i) => `@${i.handle}` },

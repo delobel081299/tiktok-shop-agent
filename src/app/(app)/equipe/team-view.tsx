@@ -4,7 +4,7 @@ import { ActionIcon, Avatar, Badge, Button, Card, Group, Select, Stack, Text, Te
 import { schemaResolver, useForm } from "@mantine/form";
 import { modals } from "@mantine/modals";
 import { PaperPlaneTilt, Trash, X } from "@phosphor-icons/react";
-import { DataTable } from "mantine-datatable";
+import { DataTable } from "@/components/data-table";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
@@ -76,6 +76,7 @@ export function TeamView({ me, myRole, canInvite, members, invitations }: Props)
         </Text>
         <DataTable
           records={members}
+          noRecordsText={canInvite ? "Aucun membre pour l’instant : invitez une personne avec le formulaire ci-dessus" : "Aucun membre pour l’instant"}
           verticalSpacing="sm"
           columns={[
             {
@@ -158,6 +159,7 @@ export function TeamView({ me, myRole, canInvite, members, invitations }: Props)
           </Text>
           <DataTable
             records={invitations}
+            noRecordsText="Aucune invitation en attente"
             columns={[
               { accessor: "email", title: "E-mail" },
               { accessor: "role", title: "Rôle", render: (i) => <Badge color="gray">{roleLabel(i.role)}</Badge> },

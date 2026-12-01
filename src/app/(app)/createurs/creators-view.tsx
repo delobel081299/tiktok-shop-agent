@@ -21,7 +21,7 @@ import {
 import { useForm } from "@mantine/form";
 import { useDebouncedCallback, useDisclosure } from "@mantine/hooks";
 import { ArrowsClockwise, MagnifyingGlass, PaperPlaneTilt, Storefront } from "@phosphor-icons/react";
-import { DataTable, type DataTableSortStatus } from "mantine-datatable";
+import { DataTable, type DataTableSortStatus } from "@/components/data-table";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -234,7 +234,6 @@ export function CreatorsView({ hasShop, aiEnabled, totalCached, pendingBatches, 
           recordsPerPage={PAGE_SIZE}
           page={page}
           onPageChange={setPage}
-          paginationText={({ from, to, totalRecords }) => `${from}–${to} sur ${totalRecords}`}
           sortStatus={sort}
           onSortStatusChange={setSort}
           selectedRecords={selected}

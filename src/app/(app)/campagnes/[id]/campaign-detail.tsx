@@ -3,7 +3,7 @@
 import { ActionIcon, Alert, Anchor, Avatar, Badge, Button, Group, Menu, Modal, Paper, Progress, Stack, Text, Textarea, Title, Tooltip } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { ArrowLeft, ArrowsClockwise, Check, DotsThree, Kanban, PaperPlaneTilt, PencilSimple, Trash, X } from "@phosphor-icons/react";
-import { DataTable } from "mantine-datatable";
+import { DataTable } from "@/components/data-table";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -264,6 +264,10 @@ export function CampaignDetail({ canSend, canDelete, campaign, products, collabo
           verticalSpacing="md"
           highlightOnHover
           records={collaborations}
+          minHeight={160}
+          noRecordsText={
+            editable ? "Plus aucun créateur dans ce brouillon. Créez une nouvelle campagne pour en inviter d’autres." : "Aucun créateur dans cette campagne"
+          }
           selectedRecords={editable ? selected : undefined}
           onSelectedRecordsChange={editable ? setSelected : undefined}
           isRecordSelectable={(r) => r.stage === "draft"}

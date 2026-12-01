@@ -3,7 +3,7 @@
 import { Alert, Avatar, Badge, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { ArrowsClockwise, CheckCircle, LinkBreak, Plugs, WarningCircle } from "@phosphor-icons/react";
-import { DataTable } from "mantine-datatable";
+import { DataTable } from "@/components/data-table";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { formatDateTime, formatEuros, formatNumber } from "@/components/format";
