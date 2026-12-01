@@ -60,6 +60,7 @@ Tiering Policy » (critères non indexés).
 | Filtre de recherche de créateurs `OPTION_BRAND` : « not supported in DE, FR, IT, ES, IE, or JP » | L'endpoint tourne en France, seul ce filtre manque | [spec] *Get Creator Marketplace Advanced Search Filters* 202608 |
 | Le déploiement des nouveaux quotas commence « in the US market » | Les nouveautés arrivent d'abord aux États-Unis | [confirmé] [vzfn7sdc](https://partner.tiktokshop.com/docv2/page/vzfn7sdc), 9 oct. 2026 |
 | Aucun changelog n'annonce l'ouverture UE des API Affiliate | — | recherche du 1er déc. 2026 |
+| Dans la console de MakeYourApp (ISV France, app Custom « Collaborations avec des créateurs »), l'outil de test des API affiche les groupes Read Creator Marketplace, Read/Manage Seller Affiliate Collaboration et Manage Affiliate Messages ; leurs endpoints sont grisés | Encourageant, non concluant (grisé = scope pas encore accordé ?) | Capture du propriétaire, 1er déc. 2026 |
 
 **Conclusion** : non tranché. La phrase « pas disponible en UE » vient peut-être de 2024, mais rien ne la
 contredit explicitement. À demander en premier au Partner Manager, et à vérifier dans la console dès
