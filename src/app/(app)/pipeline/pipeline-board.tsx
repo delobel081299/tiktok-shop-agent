@@ -226,17 +226,24 @@ export function PipelineBoard({ campaignId, isMock, lastSyncedAt, campaigns, tas
         <div className={classes.board}>
           {PIPELINE_COLUMNS.map((stage) => (
             <div key={stage} className={classes.column}>
-              <Group justify="space-between" className={classes.columnHeader} wrap="nowrap">
-                <Text fw={650} size="sm">
-                  {STAGE_LABELS[stage]}
+              <div className={classes.columnHeader}>
+                <Group justify="space-between" wrap="nowrap">
+                  <Title order={2} size="h4" fw={650}>
+                    {STAGE_LABELS[stage]}
+                  </Title>
+                  <Text size="sm" c="dimmed" className="sa-figure">
+                    {columns[stage]!.length}
+                  </Text>
+                </Group>
+                <Text size="xs" c="dimmed">
+                  {COLUMN_HINT[stage]}
                 </Text>
-                <Text size="sm" c="dimmed" className="sa-figure">
-                  {columns[stage]!.length}
+              </div>
+              {columns[stage]!.length === 0 && (
+                <Text size="sm" c="dimmed">
+                  Aucun créateur à cette étape.
                 </Text>
-              </Group>
-              <Text size="xs" c="dimmed" px={6} mt={-6}>
-                {COLUMN_HINT[stage]}
-              </Text>
+              )}
               {columns[stage]!.map((i) => (
                 <div key={i.id} className={classes.card} onClick={() => setOpen(i)} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && setOpen(i)}>
                   <Group gap="sm" wrap="nowrap" align="flex-start">

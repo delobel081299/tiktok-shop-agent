@@ -30,9 +30,17 @@ typography:
     fontFamily: "Hanken Grotesk Variable"
     fontSize: 13px
     fontWeight: 500
+  caption:
+    fontFamily: "Hanken Grotesk Variable"
+    fontSize: 11px
+    fontWeight: 560
   title:
     fontFamily: "Hanken Grotesk Variable"
     fontSize: 17px
+    fontWeight: 650
+  heading:
+    fontFamily: "Hanken Grotesk Variable"
+    fontSize: 20px
     fontWeight: 650
   headline:
     fontFamily: "Hanken Grotesk Variable"
@@ -96,9 +104,12 @@ no fluid headings. All figures use tabular numerals.
 
 ### Hierarchy
 - **Headline** (650, 24px, 1.2): page titles, one per screen.
+- **Heading** (650, 20px, 1.25): the title of a standalone screen's single card (invitation, TikTok
+  authorisation, brand creation, error page).
 - **Title** (650, 17px, 1.3): panel titles.
 - **Body** (400, 15px, 1.5): text, tables (14px in dense tables), max 72ch for prose.
 - **Label** (500, 13px): field labels, table headers, captions. Sentence case, never tracked capitals.
+- **Caption** (560, 11px): badges and keyboard hints only. The floor for functional text; nothing smaller.
 - **Figure** (600, 28px, tnum): the KPI strip only.
 
 ## Elevation

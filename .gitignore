@@ -17,3 +17,8 @@ dist/
 e2e/.artifacts/
 playwright-report/
 test-results/
+
+# Per-developer agent settings
+.claude/settings.local.json
+.impeccable/config.local.json
+.impeccable/hook.cache.json

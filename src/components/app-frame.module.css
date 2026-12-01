@@ -98,3 +98,9 @@
     padding: 20px 16px 48px;
   }
 }
+
+/* Colour-scheme toggle: show the icon of the scheme you would switch to. */
+:global([data-mantine-color-scheme="light"]) .sunIcon,
+:global([data-mantine-color-scheme="dark"]) .moonIcon {
+  display: none;
+}

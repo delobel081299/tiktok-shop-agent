@@ -189,7 +189,9 @@ export function AppFrame({ orgId, orgName, role, user, orgs, shop, children }: A
             </Menu>
             <Tooltip label={scheme === "dark" ? "Thème clair" : "Thème sombre"}>
               <ActionIcon size={36} color="var(--app-rail-text)" onClick={() => setColorScheme(scheme === "dark" ? "light" : "dark")} aria-label="Changer de thème">
-                {scheme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+                {/* Both icons ship in the HTML; CSS on data-mantine-color-scheme picks one, so SSR and hydration agree. */}
+                <Sun size={18} className={classes.sunIcon} />
+                <Moon size={18} className={classes.moonIcon} />
               </ActionIcon>
             </Tooltip>
           </Group>

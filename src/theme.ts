@@ -93,7 +93,7 @@ export const theme = createTheme({
   components: {
     Button: Button.extend({ defaultProps: { radius: "md", fw: 560 } }),
     ActionIcon: ActionIcon.extend({ defaultProps: { variant: "subtle", color: "gray", radius: "md" } }),
-    Badge: Badge.extend({ defaultProps: { variant: "light", radius: "sm", fw: 560, size: "md" }, styles: { root: { textTransform: "none", letterSpacing: 0, height: "auto", lineHeight: 1.25, paddingBlock: 3 } } }),
+    Badge: Badge.extend({ defaultProps: { variant: "light", radius: "sm", fw: 560, size: "md" }, styles: { root: { textTransform: "none", letterSpacing: 0, height: "auto", lineHeight: 1.25, paddingBlock: 3, minWidth: "max-content" } } }),
     Checkbox: Checkbox.extend({
       vars: (theme, props) => {
         if (props.iconColor || (props.variant && props.variant !== "filled")) return { root: {} };
