@@ -94,21 +94,26 @@ Si vous utilisez Trigger.dev (`TRIGGER_SECRET_KEY` + `pnpm trigger:deploy`), sup
    déploiement échoue alors avec « This service requires a volume ».
 2. Changez dans `staging` : `APP_URL`, `BETTER_AUTH_URL`, `PASSKEY_RP_ID`, `BETTER_AUTH_SECRET`,
    `ENCRYPTION_KEY` (valeurs propres à staging), et la branche déployée.
-3. Données de démo en staging, depuis votre poste, avec l'URL **publique** de la base staging
-   (`DATABASE_PUBLIC_URL` dans les variables du service Postgres) :
+3. Données de démo en staging. Le seed est inclus dans l'image du worker (`dist/seed.mjs`) et tourne
+   dans Railway, par le réseau privé, sans ouvrir la base au public : dans **staging → worker → Settings →
+   Custom Start Command**, mettez `sh -c "ANTHROPIC_API_KEY= node dist/seed.mjs && exec node dist/worker.mjs"`,
+   déployez, attendez `✔ Demo ready` dans les logs, puis **videz la commande** et redéployez (sinon chaque
+   redémarrage réinitialise les données de démo). `ANTHROPIC_API_KEY=` vide évite ~400 notations payantes.
+
+   Depuis un poste, c'est aussi possible avec le **TCP Proxy** du Postgres staging (à refermer ensuite) :
 
 ```bash
 DATABASE_URL="<DATABASE_PUBLIC_URL de staging>" ENCRYPTION_KEY="<ENCRYPTION_KEY de staging>" pnpm db:seed
 ```
 
    `ENCRYPTION_KEY` est indispensable : sans elle, le seed chiffre les jetons de la boutique de démo avec la
-   clé de développement et l'app staging ne peut plus les lire. L'URL publique n'existe qu'une fois le
-   **TCP Proxy** activé (Postgres → Settings → Networking) ; désactivez-le après le seed.
+   clé de développement et l'app staging ne peut plus les lire.
 
 > Une variable ajoutée dans le tableau de bord est d'abord « en attente » : elle ne s'applique qu'après
 > le clic sur **Deploy** (bandeau en haut du projet).
 
-Ne lancez jamais le seed en production : il crée des comptes de démo.
+Ne lancez jamais le seed en production : il crée des comptes de démo (le script refuse si
+`RAILWAY_ENVIRONMENT_NAME=production`).
 
 ## 7. Après le premier déploiement
 

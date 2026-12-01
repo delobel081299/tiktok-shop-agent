@@ -1,5 +1,5 @@
 /**
- * Demo data: `pnpm db:seed`
+ * Demo data: `pnpm db:seed` (locally), or `node dist/seed.mjs` inside the worker image (Railway staging).
  *
  * Creates (or resets) a ready-to-demo brand on the mock TikTok client:
  *   - owner  demo@shopagent.fr / ShopAgent-demo-2026   (e-mail verified)
@@ -54,6 +54,8 @@ async function reset() {
 }
 
 async function main() {
+  // Railway sets RAILWAY_ENVIRONMENT_NAME: never wipe and fill the production database with demo accounts.
+  if (process.env.RAILWAY_ENVIRONMENT_NAME === "production") throw new Error("Refusing to seed the production environment");
   console.log("→ Reset demo data");
   await reset();
 
