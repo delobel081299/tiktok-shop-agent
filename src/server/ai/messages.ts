@@ -13,6 +13,7 @@ export async function generateInvitationMessages(inputs: invitationPrompt.Input[
   return mapLimit(inputs, 4, async (i) => {
     try {
       const out = await structuredCall({
+        useCase: "invitation",
         system: invitationPrompt.SYSTEM,
         user: invitationPrompt.buildUserMessage(i),
         schema: invitationPrompt.OutputSchema,
@@ -29,7 +30,7 @@ export async function generateInvitationMessages(inputs: invitationPrompt.Input[
 export async function generateFollowUpMessage(i: followUpPrompt.Input): Promise<GeneratedMessage> {
   if (!isAiEnabled()) return { text: followUpPrompt.fallback(i), source: "heuristic" };
   try {
-    const out = await structuredCall({ system: followUpPrompt.SYSTEM, user: followUpPrompt.buildUserMessage(i), schema: followUpPrompt.OutputSchema, maxTokens: 1500 });
+    const out = await structuredCall({ useCase: "follow-up", system: followUpPrompt.SYSTEM, user: followUpPrompt.buildUserMessage(i), schema: followUpPrompt.OutputSchema, maxTokens: 1500 });
     return { text: clip(out.message.trim(), 320), source: "ai" };
   } catch (err) {
     logAiFallback("follow-up", err);

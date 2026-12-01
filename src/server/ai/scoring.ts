@@ -80,7 +80,7 @@ export async function scoreNow(requests: ScoreRequest[]): Promise<ScoreResult[]>
   return mapLimit(requests, 4, async (r) => {
     const anchor = heuristicScore(r.creator, r.product).score;
     try {
-      const out = await structuredCall({ system: scoringPrompt.SYSTEM, user: promptFor(r, anchor), schema: scoringPrompt.OutputSchema, maxTokens: 2000 });
+      const out = await structuredCall({ useCase: "scoring", system: scoringPrompt.SYSTEM, user: promptFor(r, anchor), schema: scoringPrompt.OutputSchema, maxTokens: 2000 });
       return aiResult(r, out);
     } catch (err) {
       logAiFallback("scoring", err);

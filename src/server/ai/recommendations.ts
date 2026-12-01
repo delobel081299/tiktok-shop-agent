@@ -13,6 +13,7 @@ export async function writeWeeklyNarrative(input: recommendationsPrompt.Input): 
   if (!isAiEnabled()) return fallback;
   try {
     const out = await structuredCall({
+      useCase: "weekly",
       system: recommendationsPrompt.SYSTEM,
       user: recommendationsPrompt.buildUserMessage(input),
       schema: recommendationsPrompt.OutputSchema,
