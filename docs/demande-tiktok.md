@@ -260,7 +260,7 @@ boutique de test dès que possible. Annoncer clairement les données simulées.
 ## 5. Message à envoyer à TikTok (support Partner Center ou Partner Manager)
 
 ```text
-Subject: ISV in France — Affiliate Seller API availability for TikTok Shop France
+Subject: ISV in France — review of Affiliate Seller scopes for our app ShopAgent
 
 Hello,
 
@@ -269,16 +269,17 @@ We are [Company legal name], a French company registered in Partner Center as an
 French brands selling on TikTok Shop France (creator discovery, target collaborations, follow-ups, sample
 and affiliate-order tracking). Before creating our app we would like to confirm the following:
 
-1. Availability: the Affiliate Seller API overview says "Affiliate APIs are currently not available in the
-   UK and EU markets", while recent changelogs are labelled "For All Markets". Are these APIs available
-   today for an ISV app serving sellers in France: Creator Marketplace search and creator performance,
-   target collaborations, affiliate IM, sample applications, seller affiliate orders? If not, is there a
-   timeline or a beta programme we can join?
-2. Access: what is the process and who approves Affiliate API access for an EU ISV? Can you assign us a
-   Partner Manager?
-3. App category: which service category should we choose so that one app can use both the Affiliate
-   scopes (Read Creator Marketplace, Read/Manage Seller Affiliate Collaboration, Manage Affiliate Messages)
-   and Shop Authorized Information + read-only Product scopes? The category cannot be changed later.
+1. Scope review: our Custom app "ShopAgent" (category Creator collaborations, market France, local
+   sellers, ID [app/service ID]) has requested Read Creator Marketplace, Read Seller Affiliate
+   Collaboration, Manage Seller Affiliate Collaboration, Manage Affiliate Messages and Shop Authorized
+   Information; they show "pending review". What do you need from us to approve them, and how long does it
+   usually take? The Affiliate Seller API overview still says "Affiliate APIs are currently not available
+   in the UK and EU markets": can you confirm these APIs work for sellers in France once approved?
+2. Access: the documentation says Affiliate API access requires approval from an Account Manager or
+   Partner Manager. Can you assign us a Partner Manager?
+3. Catalog: product scopes are not offered in the Creator collaborations category. We also registered the
+   Connector category; should we create a second Custom app there for Shop Authorized Information and
+   read-only Product scopes, and can one seller authorize both apps?
 4. App type: for a pilot with 2–3 French brands, do you recommend a Custom app first and converting it to a
    Public app later?
 5. Reviews: for a French ISV, which reviews apply (compliance & legal due diligence, data security and
