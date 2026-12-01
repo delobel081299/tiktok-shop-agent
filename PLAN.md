@@ -168,7 +168,7 @@ Code :
 - [ ] Environnements staging et production, domaines, variables (fait sur domaines `*.up.railway.app` ; reste : app GitHub Railway, domaine personnalisé, Resend, clé Anthropic)
 - [x] CI GitHub Actions : typecheck, tests (Postgres), build, bundle worker, images Docker
 - [ ] Parcours E2E Playwright dans la CI
-- [ ] IA réelle (`pnpm ai:smoke` vérifie que notation, invitation et relance passent par l'IA) : petit jeu d'évaluation (scores + messages relus par l'équipe), coût par marque et par mois
+- [ ] IA réelle : clé en place sur Railway (production et staging), `pnpm ai:smoke` passe (notation, invitation, relance par l’IA, 1er décembre 2026). Reste : petit jeu d’évaluation (scores + messages relus par l'équipe), coût par marque et par mois
 - [ ] Trigger.dev en production (tâches planifiées), alertes Sentry, événements PostHog clés
 - [ ] Pages légales : CGU, confidentialité, DPA (sous-traitance RGPD), mentions légales, bandeau cookies
 - [ ] Sauvegardes Postgres et procédure de restauration testée

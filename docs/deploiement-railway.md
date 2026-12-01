@@ -98,8 +98,15 @@ Si vous utilisez Trigger.dev (`TRIGGER_SECRET_KEY` + `pnpm trigger:deploy`), sup
    (`DATABASE_PUBLIC_URL` dans les variables du service Postgres) :
 
 ```bash
-DATABASE_URL="<DATABASE_PUBLIC_URL de staging>" pnpm db:seed
+DATABASE_URL="<DATABASE_PUBLIC_URL de staging>" ENCRYPTION_KEY="<ENCRYPTION_KEY de staging>" pnpm db:seed
 ```
+
+   `ENCRYPTION_KEY` est indispensable : sans elle, le seed chiffre les jetons de la boutique de démo avec la
+   clé de développement et l'app staging ne peut plus les lire. L'URL publique n'existe qu'une fois le
+   **TCP Proxy** activé (Postgres → Settings → Networking) ; désactivez-le après le seed.
+
+> Une variable ajoutée dans le tableau de bord est d'abord « en attente » : elle ne s'applique qu'après
+> le clic sur **Deploy** (bandeau en haut du projet).
 
 Ne lancez jamais le seed en production : il crée des comptes de démo.
 
