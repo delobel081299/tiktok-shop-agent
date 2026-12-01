@@ -5,6 +5,7 @@ avec un message personnalisé, relance, suit les ventes et recommande chaque sem
 
 - Architecture, schéma de données et étapes : [PLAN.md](./PLAN.md)
 - Accès à obtenir de TikTok : [docs/acces-tiktok.md](./docs/acces-tiktok.md)
+- Dossier de demande TikTok à remplir : [docs/demande-tiktok.md](./docs/demande-tiktok.md)
 - Comptes et clés à créer : [docs/comptes-a-creer.md](./docs/comptes-a-creer.md)
 - Système de design : [DESIGN.md](./DESIGN.md). Skills de design pour les agents dans `.claude/skills/`
   (Impeccable, Make Interfaces Feel Better, app-screens) ; règles du dépôt dans [CLAUDE.md](./CLAUDE.md)

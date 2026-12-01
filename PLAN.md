@@ -142,8 +142,13 @@ Relances automatiques : invité sans réponse (J+3, J+6 puis expiration), accept
 ## 7. Feuille de route
 
 Le chemin critique est l'**accès aux API TikTok** (compte Partner Center, app UE, droits Affiliate) :
-la demande se lance tout de suite, en parallèle du code (`docs/acces-tiktok.md`). Tout le reste avance
-avec le client simulé.
+la demande se lance tout de suite, en parallèle du code (`docs/acces-tiktok.md`, dossier à remplir dans
+`docs/demande-tiktok.md`). Tout le reste avance avec le client simulé.
+
+**Risque n° 1 (relevé le 1er décembre 2026)** : la documentation TikTok indique encore « Affiliate APIs are
+currently not available in the UK and EU markets », alors que les changelogs récents sont « For All Markets ».
+Tant que TikTok n'a pas confirmé l'ouverture en France, la phase 2 est conditionnelle (plan B dans
+`docs/acces-tiktok.md` §11).
 
 ### Phase 0 — Socle (terminé)
 
@@ -158,8 +163,17 @@ avec le client simulé.
 
 ### Phase 1 — Bêta fermée en ligne (en cours)
 
-Côté MakeYourApp, en parallèle :
-- [ ] Demande d'accès TikTok Shop Partner Center (compte ISV, app UE/FR, package Affiliate)
+Côté MakeYourApp, en parallèle (dans l'ordre de `docs/demande-tiktok.md`) :
+- [x] Recherche des exigences TikTok et dossier prêt à remplir (`docs/acces-tiktok.md`, `docs/demande-tiktok.md`)
+- [ ] Inscription Partner Center comme « App developer (ISV) » : e-mail jamais lié à un compte vendeur, Kbis,
+      pièce d'identité du dirigeant, présentation PDF ; région et marché France (~5 jours ouvrés de revue)
+- [ ] Vérifier dans la console (« View app categories ») si les API Affiliate sont proposées pour la France
+- [ ] Message à TikTok (§5 du dossier) : disponibilité UE des API Affiliate, Partner Manager, catégorie d'app,
+      boutique de test FR, revues applicables, envoi de profils créateurs à l'IA
+- [ ] Selon la réponse : création de l'app (Custom pour les pilotes), scopes, webhooks, App Key / Secret /
+      Service ID dans les variables Railway de staging ; sinon décider du plan B
+- [ ] Revues TikTok (ARD, sécurité et confidentialité, app review ; due diligence au cas par cas en UE) :
+      compter 3 à 6 semaines
 - [ ] Comptes : Railway, Anthropic, Resend (domaine vérifié), Google OAuth, Sentry (UE), PostHog (EU), Trigger.dev
 
 Code :
@@ -193,10 +207,21 @@ service est simplement désactivé. Les services Railway lisent déjà ces varia
 
 ### Phase 2 — Vrai client TikTok (dès l'accès obtenu)
 
-- [ ] Sandbox : tests de contrat sur réponses réelles, correction des mappers
+Conditionnelle à l'ouverture des API Affiliate en France. Préparable sans accès : versions et champs
+d'endpoints alignés sur la documentation à jour (`docs/acces-tiktok.md` §5), codes d'erreur à reprendre, quotas.
+
+- [ ] Client Partner aligné sur les versions actuelles (recherche de créateurs 202608, collaborations ciblées
+      202508, conversations 202508, commandes affiliées 202410, catalogue 202502) et sur `creator_open_id`
+- [ ] Quota hebdomadaire de prospection (partagé avec Seller Center, par niveau de créateur) lu avant chaque
+      envoi ; contrôle d'éligibilité des créateurs ; erreurs de quota montrées à la marque
+- [ ] Une collaboration ciblée = un seul message et une commission par produit : message ou commission propre
+      à un créateur → collaboration dédiée (50 créateurs max par appel)
+- [ ] Boutique de test France (Development Shop) ou marque pilote : tests de contrat sur réponses réelles,
+      correction des mappers (il n'y a plus de sandbox générale depuis la version 202309)
 - [ ] Correspondance catégories TikTok ↔ catégories ShopAgent
-- [ ] Webhooks (commandes, désautorisation, messages, échantillons) + déduplication
-- [ ] Limites de débit réelles dans le token bucket, codes d'erreur à reprendre
+- [ ] Webhooks 1, 6, 7, 33, 56 (commandes, désautorisation, expiration prochaine, messages, échantillons) + déduplication
+- [ ] Limites de débit : allouées dynamiquement et non publiées ; reprises sur 429 / `36009002`, plafond de
+      10 000 appels par jour sur la recherche de créateurs et la messagerie
 - [ ] Repli si la messagerie créateurs n'est pas ouverte en France (relances → tâches marque)
 - [ ] Bascule `TIKTOK_CLIENT=partner` en staging, puis production avec 2–3 marques pilotes
 
@@ -212,5 +237,6 @@ service est simplement désactivé. Les services Railway lisent déjà ces varia
 ### Phase 4 — Différenciation
 
 - [ ] Pilote automatique avec garde-fous (relances et hausses de commission sous plafond fixé par la marque)
-- [ ] Benchmarks par catégorie, prévision des ventes
+- [ ] Benchmarks par catégorie, prévision des ventes (attention : les conditions développeur UE de TikTok,
+      §2.7(g), interdisent d'agréger les données des marques pour nos propres besoins ; accord de TikTok requis)
 - [ ] Ouverture à d'autres marchés UE (Allemagne, Italie, Espagne)
