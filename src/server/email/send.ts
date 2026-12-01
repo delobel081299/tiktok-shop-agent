@@ -43,7 +43,8 @@ export async function sendEmail(email: OutgoingEmail): Promise<void> {
     const box = devMailbox();
     box.unshift({ id: crypto.randomUUID(), to, subject: email.subject, html, text, tag: email.tag, sentAt: new Date().toISOString() });
     box.splice(50);
-    logger.info(`[email:dev] ${email.tag} → ${to.join(", ")} : ${email.subject}\n${text.slice(0, 600)}`);
+    // Full text: verification and reset links must stay usable (staging has no Resend key).
+    logger.info(`[email:dev] ${email.tag} → ${to.join(", ")} : ${email.subject}\n${text}`);
     return;
   }
 

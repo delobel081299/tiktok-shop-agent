@@ -104,6 +104,16 @@ la machine à états du pipeline, les relances, les recommandations, le limiteur
 le faux serveur TikTok et **l'isolation entre marques** (`tests/org-isolation.test.ts` : flux complet pour deux
 marques, puis tentatives d'accès croisé sur chaque service).
 
+Parcours de bout en bout (Playwright, sur le build de production, client TikTok simulé, sans IA ni Resend ;
+base `shopagent_e2e` recréée à chaque lancement, compte de démo chargé) :
+
+```bash
+pnpm build && pnpm e2e
+```
+
+Ils suivent une nouvelle marque de l'inscription (lien de vérification lu dans le log du serveur) à l'envoi
+d'une campagne, et vérifient que chaque écran de la marque de démo se charge. La CI les lance après le build.
+
 ```bash
 pnpm typecheck
 ```
