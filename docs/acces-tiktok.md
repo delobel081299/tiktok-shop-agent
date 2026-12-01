@@ -60,10 +60,11 @@ Tiering Policy » (critères non indexés).
 | Filtre de recherche de créateurs `OPTION_BRAND` : « not supported in DE, FR, IT, ES, IE, or JP » | L'endpoint tourne en France, seul ce filtre manque | [spec] *Get Creator Marketplace Advanced Search Filters* 202608 |
 | Le déploiement des nouveaux quotas commence « in the US market » | Les nouveautés arrivent d'abord aux États-Unis | [confirmé] [vzfn7sdc](https://partner.tiktokshop.com/docv2/page/vzfn7sdc), 9 oct. 2026 |
 | Aucun changelog n'annonce l'ouverture UE des API Affiliate | — | recherche du 1er déc. 2026 |
-| Dans la console de MakeYourApp (ISV France, app Custom « Collaborations avec des créateurs »), l'outil de test des API affiche les groupes Read Creator Marketplace, Read/Manage Seller Affiliate Collaboration et Manage Affiliate Messages ; leurs endpoints sont grisés | Encourageant, non concluant (grisé = scope pas encore accordé ?) | Capture du propriétaire, 1er déc. 2026 |
+| Dans la console de MakeYourApp (ISV France, app Custom « Collaborations avec des créateurs », marché France / vendeurs locaux), « Gérer le champ d'application » propose 17 scopes dont les 4 scopes Affiliate vendeur et Shop Authorized Information, tous « En attente d'examen » | **Proposés pour la France** ; reste à les obtenir (examen TikTok) | Captures du propriétaire, 1er déc. 2026 |
 
-**Conclusion** : non tranché. La phrase « pas disponible en UE » vient peut-être de 2024, mais rien ne la
-contredit explicitement. À demander en premier au Partner Manager, et à vérifier dans la console dès
+**Conclusion** (mise à jour du 1er décembre 2026, après inscription) : la console **propose** les scopes
+Affiliate vendeur à notre app française, ce qui contredit en pratique la phrase « pas disponible en UE ». Ce
+n'est pas encore un accès : ils sont « En attente d'examen » et doivent être accordés par TikTok. À demander en premier au Partner Manager, et à vérifier dans la console dès
 l'inscription (rubrique *View app categories* des API Affiliate pour la région « France / EU »).
 
 Si la réponse est non, voir le plan B au §11.
@@ -199,12 +200,17 @@ TikTok confirme l'ouverture en France.
 
 | Besoin | Scope (nom dans la console) | Clé | Endpoints utilisés |
 |---|---|---|---|
-| Connexion boutique, webhooks | Shop Authorized Information | — | `GET /authorization/202309/shops`, `GET/PUT/DELETE /event/202309/webhooks` |
+| Connexion boutique, webhooks | Shop Authorized Information (ID 431812) | `seller.authorization.info` [console] | `GET /authorization/202309/shops`, `GET/PUT/DELETE /event/202309/webhooks` |
 | Catalogue | Product Basic (lecture) [rapporté, nom exact à vérifier] | — | `POST /product/202502/products/search` |
-| Découverte de créateurs | **Read Creator Marketplace** | `seller.creator_marketplace.read` [rapporté] | `POST /affiliate_seller/202608/marketplace_creators/search`, `…/search/filter`, `GET /affiliate_seller/202608/marketplace_creators/{creator_user_id}` |
-| Suivi, commandes affiliées, quotas | **Read Seller Affiliate Collaboration** | `seller.affiliate_collaboration.read` [confirmé] | recherche/détail des collaborations, échantillons, commandes, quota |
-| Invitations, échantillons, commission | **Manage Seller Affiliate Collaboration** | `seller.affiliate_collaboration.write` [confirmé] | création/modification/suppression des collaborations, revue des échantillons |
-| Relances | **Manage Affiliate Messages** | `seller.affiliate_messages.write` [rapporté] | conversations et messages |
+| Découverte de créateurs | **Read Creator Marketplace** (ID 925572) | `seller.creator_marketplace.read` [console] | `POST /affiliate_seller/202608/marketplace_creators/search`, `…/search/filter`, `GET /affiliate_seller/202608/marketplace_creators/{creator_user_id}` |
+| Suivi, commandes affiliées, quotas | **Read Seller Affiliate Collaboration** (ID 733764) | `seller.affiliate_collaboration.read` [console] | recherche/détail des collaborations, échantillons, commandes, quota |
+| Invitations, échantillons, commission | **Manage Seller Affiliate Collaboration** (ID 890884) | `seller.affiliate_collaboration.write` [console] | création/modification/suppression des collaborations, revue des échantillons |
+| Relances | **Manage Affiliate Messages** (ID 1897028) | `seller.affiliate_messages.write` [console] | conversations et messages |
+
+[console] = vu dans « Gérer le champ d'application » de notre app le 1er décembre 2026. Les autres scopes
+proposés (`creator.*` côté créateur, `partner.*` pour les agences TAP, Affiliate Information) ne servent pas à
+ShopAgent : ne pas les activer. Le catalogue (Product) n'est pas proposé dans cette catégorie : il passe par
+l'app *Connector*. Après l'ajout d'un scope, les boutiques déjà connectées doivent réautoriser l'app.
 
 Identifiants numériques vus dans un guide plus ancien : 733764 (Read Seller Affiliate Collaborations), 890884
 (Manage Seller Affiliate Collaboration), 434372 (Affiliate Information) [confirmé, affiliate-integration,
