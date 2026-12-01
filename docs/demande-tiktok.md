@@ -257,53 +257,54 @@ boutique de test dès que possible. Annoncer clairement les données simulées.
 | 2:20-2:45 | Tableau de bord, recommandations | "A weekly report summarises sales and commissions and suggests next steps." |
 | 2:45-3:00 | Paramètres → export / suppression des données ; déconnexion de la boutique | "Brands can export or delete their data at any time, and disconnecting the shop revokes our access." |
 
-## 5. Message à envoyer à TikTok (support Partner Center ou Partner Manager)
+## 5. Message à envoyer à TikTok (ticket Partner Center)
+
+Où : page de l'app ShopAgent → cadre « Des problèmes de publication ? » → **« soumettre un ticket »** (ou
+Centre d'aide de Partner Center → ticket). Catégorie : la plus proche de « API permissions / scopes » ou
+« App review ». Joindre la capture de « Gérer le champ d'application » (5 scopes en attente d'examen).
+Version envoyée après l'inscription, la création de l'app et l'envoi du questionnaire sécurité (1er déc. 2026).
 
 ```text
-Subject: ISV in France — review of Affiliate Seller scopes for our app ShopAgent
+Subject: ISV in France — Affiliate Seller scopes pending review for app ShopAgent (ID 7713957372155021074)
 
 Hello,
 
-We are [Company legal name], a French company registered in Partner Center as an app developer (ISV)
-[Partner Center account e-mail / partner ID]. We are building ShopAgent, an affiliate-management app for
-French brands selling on TikTok Shop France (creator discovery, target collaborations, follow-ups, sample
-and affiliate-order tracking). We have created our app and would like to confirm the following:
+We are MakeYourApp, a French company registered in Partner Center as an app developer (ISV). We are
+building ShopAgent, an affiliate-management app for French brands selling on TikTok Shop France: creator
+discovery, target collaborations, follow-ups, sample and affiliate-order tracking.
 
-1. Scope review: our Custom app "ShopAgent" (category Creator collaborations, market France, local
-   sellers, ID [app/service ID]) has requested Read Creator Marketplace, Read Seller Affiliate
-   Collaboration, Manage Seller Affiliate Collaboration, Manage Affiliate Messages and Shop Authorized
-   Information; they show "pending review". What do you need from us to approve them, and how long does it
-   usually take? The Affiliate Seller API overview still says "Affiliate APIs are currently not available
-   in the UK and EU markets": can you confirm these APIs work for sellers in France once approved?
-2. Access: the documentation says Affiliate API access requires approval from an Account Manager or
-   Partner Manager. Can you assign us a Partner Manager?
-3. Catalog: product scopes are not offered in the Creator collaborations category. We also registered the
-   Connector category; should we create a second Custom app there for Shop Authorized Information and
-   read-only Product scopes, and can one seller authorize both apps?
-4. App type: for a pilot with 2–3 French brands we chose a Custom app; can we convert it to a
-   Public app later?
-5. Reviews: for a French ISV, which reviews apply (compliance & legal due diligence, data security and
-   privacy review, app review)? What does "Security review is waived if applying in line with local
-   regulations" mean for us? Is a demo video required?
-6. Documents: please confirm the documents required for a French company (Kbis company registration
-   extract, ID of the legal representative, UBO information, VAT number?).
-7. Testing: can we get a Development Shop / test seller account for France? Test accounts cannot invite
-   real creators — how should we test target collaborations end to end?
-8. Data: may an ISV send public creator profile data (username, bio, aggregated performance and audience
-   statistics) to an AI sub-processor located in the US to compute a fit score for the brand, provided it is
-   listed in our data processing agreement and not used for any other purpose?
-9. Quotas: do the weekly creator outreach quota (per creator level) and the 200 invitations per day limit
-   apply in France? What are the IM quotas per shop and per creator?
-10. Versions: when do the legacy Affiliate API versions (202405/202406/202409/202412) stop working? Is
-    "Generate Affiliate Product Promotion Link" (202405) still supported?
-11. URLs: we do not have our final domain yet. Is a redirect and webhook URL on a hosting subdomain
-    (*.up.railway.app, HTTPS) accepted, and can we change it later without breaking existing
-    authorizations?
+Our Custom app "ShopAgent" (ID 7713957372155021074, category Creator collaborations, market France, local
+sellers) has requested these scopes, which show "pending review": Read Creator Marketplace, Read Seller
+Affiliate Collaboration, Manage Seller Affiliate Collaboration, Manage Affiliate Messages and Shop
+Authorized Information. We have also submitted the data security and privacy questionnaire.
+
+Could you help us with the following?
+
+1. Scope approval: what else do you need from us to approve these scopes, and what is the usual timeline?
+   The Affiliate Seller API overview still says "Affiliate APIs are currently not available in the UK and
+   EU markets"; can you confirm these APIs work for sellers in France once approved?
+2. Contact: the documentation says Affiliate API access requires approval from an Account Manager or
+   Partner Manager. Could you assign us a Partner Manager?
+3. Catalog: product scopes are not offered in the Creator collaborations category. Should we create a
+   second Custom app in the Connector category for Shop Authorized Information and read-only Product
+   scopes, and can one seller authorize both apps?
+4. Testing: can we get a Development Shop / test seller account for France? Test accounts cannot invite
+   real creators: how should we test target collaborations end to end?
+5. Data: to compute a fit score for the brand, may we send public creator profile data (username, bio,
+   aggregated performance and audience statistics) to an AI sub-processor located in the US, listed in our
+   data processing agreement and not used for any other purpose?
+6. Quotas: do the weekly creator outreach quota (per creator level) and the daily invitation limit apply in
+   France? What are the IM quotas per shop and per creator?
 
 Thank you,
-[Name, role]
-[Company legal name] — [e-mail] — [phone]
+[First name Last name], Founder
+MakeYourApp — contact@makeyourapp.eu
 ```
+
+Questions gardées pour plus tard (à poser au Partner Manager une fois attribué) : conversion de l'app
+Custom en Public ; vidéo de démo requise ou non ; fin des anciennes versions de l'API Affiliate et sort de
+« Generate Affiliate Product Promotion Link » ; changement d'URL de redirection lors du passage à notre
+domaine sans casser les autorisations existantes.
 
 ## 6. Ce qui dépend du nom de domaine
 
