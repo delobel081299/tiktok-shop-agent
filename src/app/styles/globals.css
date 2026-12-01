@@ -60,6 +60,12 @@ a {
   font-weight: 560;
   color: var(--app-text-muted);
 }
+/* Empty message: centred and kept off the panel edges when it wraps on narrow screens. */
+.mantine-datatable-empty-state {
+  padding-inline: var(--mantine-spacing-md);
+  text-align: center;
+  text-wrap: pretty;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,
